@@ -48,7 +48,7 @@ const Navbar = ({ searchQuery, setSearchQuery, onSearchClick }) => {
               onClick={() => navigate("/")}
             />
             <h1
-              className="font-bold text-xl text-teal-500 font-sans"
+              className="font-bold text-xl text-green-900 font-sans"
               onClick={() => navigate("/")}
             >
               Outlease
