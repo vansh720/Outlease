@@ -1,9 +1,9 @@
 import { Heart, Menu, MessageCircle, Plus, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { assets } from "../assets/assets";
 import { useAppContext } from "../context/useAppContext";
 import Avatar from "./Avatar";
+import Logo from "./Logo";
 import PlaceButton from "./PlaceButton";
 
 const SearchBox = ({ onDone }) => {
@@ -124,9 +124,8 @@ const Navbar = () => {
   return (
     <nav className="sticky top-0 z-[1500] border-b border-line bg-white">
       <div className="page flex h-[72px] items-center gap-6">
-        <Link to="/" className="flex shrink-0 items-center gap-2" onClick={closeMenu}>
-          <img src={assets.Logo} alt="" className="h-11 w-11 object-contain" />
-          <span className="text-xl font-semibold tracking-tight text-brand-700">Outlease</span>
+        <Link to="/" className="shrink-0" onClick={closeMenu}>
+          <Logo />
         </Link>
 
         <div className="hidden max-w-xl flex-1 lg:block">

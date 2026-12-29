@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { RADIUS_KM } from "../utils/constants";
+import Logo from "./Logo";
 
 const COLUMNS = [
   ["Explore", [["/all-items", "Browse Items"], ["/map", "Explore Map"], ["/support", "Support"]]],
@@ -19,7 +20,7 @@ const Footer = () => (
     <div className="page py-14">
       <div className="grid gap-10 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="sm:col-span-3 lg:col-span-1">
-          <p className="text-xl font-semibold tracking-tight text-brand-700">Outlease</p>
+          <Logo />
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
             Rent what you need from people within {RADIUS_KM} km, and earn from what you own.
           </p>
