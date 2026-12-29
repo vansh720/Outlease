@@ -258,7 +258,8 @@ describe("items", () => {
     for (let i = 1; i <= 5; i++) await makeItem(owner, { itemName: `Lens ${i}`, pricePerMonth: i * 100 });
     await makeItem(owner, { itemName: "Tent (2+)", category: "Camping", brand: "Q", model: "T", locationName: "Zirakpur" });
     await makeItem(owner, { itemName: "Hidden", isAvailable: false });
-    const get = async (query) => (await api().get("/api/items").query(query)).body;
+    const near = { lat: 30.7, lng: 76.72 };
+    const get = async (query) => (await api().get("/api/items").query({ ...near, ...query })).body;
 
     assert.equal((await get({})).total, 6);
     assert.equal((await get({ search: "lens" })).total, 5);
@@ -270,9 +271,30 @@ describe("items", () => {
     const page2 = await get({ limit: 4, page: 2 });
     assert.equal(page2.items.length, 2);
     assert.equal(page2.pages, 2);
-    assert.equal((await api().get("/api/items?category[$ne]=x")).status, 200); // read as an unknown key
-    assert.equal((await api().get("/api/items?page=0")).status, 400);
+    assert.equal((await api().get("/api/items?lat=30.7&lng=76.72&category[$ne]=x")).status, 200); // read as an unknown key
+    assert.equal((await api().get("/api/items?lat=30.7&lng=76.72&page=0")).status, 400);
     assert.equal((await api().get("/api/items/not-an-id")).status, 400);
+  });
+
+  it("lists only items within 10 km, nearest first", async () => {
+    const owner = await makeOwner();
+    // One degree of latitude is 111.32 km
+    const kmNorth = (km) => ({ type: "Point", coordinates: [76.72, 30.7 + km / 111.32] });
+    for (const km of [9.9, 10.1, 1, 5]) {
+      await makeItem(owner, { itemName: `${km} km`, pricePerMonth: km * 100, location: kmNorth(km) });
+    }
+    const get = async (query) => {
+      const { body } = await api().get("/api/items").query({ lat: 30.7, lng: 76.72, ...query });
+      return [body.items.map((item) => item.itemName), body.total, body.pages];
+    };
+    assert.deepEqual(await get({}), [["1 km", "5 km", "9.9 km"], 3, 1]);
+    assert.deepEqual(await get({ search: "km", limit: 2, page: 2 }), [["9.9 km"], 3, 2]);
+    assert.deepEqual(await get({ sort: "price_desc" }), [["9.9 km", "5 km", "1 km"], 3, 1]);
+    assert.deepEqual(await get({ lat: 28.6, lng: 77.2 }), [[], 0, 0]);
+    // Without a place there is no telling what is near
+    for (const query of ["", "?lat=30.7", "?lat=91&lng=76.72", "?lat=x&lng=y"]) {
+      assert.equal((await api().get(`/api/items${query}`)).status, 400);
+    }
   });
 
   it("finds nearby items and keeps a wishlist", async () => {

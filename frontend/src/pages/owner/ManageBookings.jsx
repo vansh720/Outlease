@@ -13,11 +13,11 @@ import { formatDay, formatMoney } from "../../utils/format";
 
 // [new status, button label, question to confirm, button style]
 const actionsFor = ({ status, hasStarted, deposit }) => {
-  const red = "border border-red-300 text-red-600 hover:bg-red-50";
-  const teal = "bg-teal-600 text-white hover:bg-teal-700";
+  const red = "btn-danger";
+  const primary = "btn-primary";
   if (status === "pending") {
     return [
-      ["confirmed", "Approve", null, teal],
+      ["confirmed", "Approve", null, primary],
       ["cancelled", "Decline", "Decline this request? The customer gets a full refund.", red],
     ];
   }
@@ -25,7 +25,7 @@ const actionsFor = ({ status, hasStarted, deposit }) => {
     const question = deposit
       ? `Has the item come back in good condition? The ${formatMoney(deposit)} deposit will be returned.`
       : "Has the item come back?";
-    return [["completed", "Mark as returned", question, teal]];
+    return [["completed", "Mark as returned", question, primary]];
   }
   if (status === "confirmed") {
     return [["cancelled", "Cancel", "Cancel this booking? The customer gets a full refund.", red]];
@@ -56,50 +56,50 @@ const ManageBookings = () => {
   if (loading) return <Loading />;
   if (!data) return <Notice title={error} action="Try again" onAction={reload} />;
   return (
-    <div className="px-4 py-10 md:px-10">
+    <div className="max-w-5xl">
       <Title title="Manage Bookings" subTitle="Approve or decline requests, and close rentals when items come back" />
       {data.bookings.length === 0 ? (
         <Notice title="No bookings yet" />
       ) : (
-        <ul className="max-w-4xl rounded-md border border-borderColor divide-y mt-6 text-sm text-gray-500">
+        <ul className="card mt-8 divide-y divide-line text-sm text-muted">
           {data.bookings.map((booking) => (
-            <li key={booking._id} className="p-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <div className="flex items-center gap-3 flex-1 min-w-[13rem]">
+            <li key={booking._id} className="flex flex-wrap items-center gap-x-6 gap-y-4 p-4 sm:p-5">
+              <div className="flex min-w-[15rem] flex-1 items-center gap-4">
                 <img
                   src={booking.item?.image}
                   alt=""
-                  className="h-12 w-12 rounded-md object-cover bg-gray-100 shrink-0"
+                  className="h-16 w-20 shrink-0 rounded-xl bg-canvas object-cover"
                 />
                 <div>
-                  <p className="font-medium text-gray-800">{booking.item?.itemName ?? "Removed item"}</p>
+                  <p className="text-base font-semibold text-ink">{booking.item?.itemName ?? "Removed item"}</p>
                   <p>
                     {formatDay(booking.pickupDate)} to {formatDay(booking.returnDate)}
                   </p>
                   <p className="break-words">Pickup: {booking.pickupLocation}</p>
                 </div>
               </div>
-              <div className="min-w-[9rem]">
-                <p className="font-medium text-gray-800">{booking.user?.name ?? "Former user"}</p>
+              <div className="w-32">
+                <p className="font-medium text-ink">{booking.user?.name ?? "Former user"}</p>
                 {booking.user && (
                   <Link
                     to={`/chat/${booking.user._id}${booking.item ? `?item=${booking.item._id}` : ""}`}
-                    className="text-teal-600 hover:underline"
+                    className="text-link"
                   >
                     Message
                   </Link>
                 )}
               </div>
-              <div>
-                <p className="font-semibold text-gray-800">{formatMoney(booking.ownerEarning ?? booking.price)}</p>
+              <div className="w-40">
+                <p className="mb-1.5 text-base font-semibold tabular-nums text-ink">{formatMoney(booking.ownerEarning ?? booking.price)}</p>
                 <StatusBadge status={booking.status} />
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 empty:hidden lg:w-44 lg:justify-end lg:empty:flex">
                 {actionsFor(booking).map(([status, label, question, style]) => (
                   <button
                     key={status}
                     disabled={busyId === booking._id}
                     onClick={() => changeStatus(booking._id, status, question)}
-                    className={`px-3 py-1.5 rounded-md font-semibold disabled:opacity-50 ${style}`}
+                    className={`btn btn-sm ${style}`}
                   >
                     {label}
                   </button>

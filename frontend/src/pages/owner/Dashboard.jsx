@@ -1,4 +1,4 @@
-import { assets } from "../../assets/assets";
+import { Link } from "react-router-dom";
 import Loading from "../../components/Loading";
 import Notice from "../../components/Notice";
 import Title from "../../components/owner/Title";
@@ -16,61 +16,72 @@ const Dashboard = () => {
   if (!data) return <Notice title={error} action="Try again" onAction={reload} />;
   const { dashboardData } = data;
   const cards = [
-    ["Total Items", dashboardData.totalItems, assets.carIconColored],
-    ["Total Bookings", dashboardData.totalBookings, assets.listIconColored],
-    ["Waiting for You", dashboardData.pendingBookings, assets.cautionIconColored],
-    ["Completed", dashboardData.completedBookings, assets.listIconColored],
+    ["Total Items", dashboardData.totalItems],
+    ["Total Bookings", dashboardData.totalBookings],
+    ["Waiting for You", dashboardData.pendingBookings],
+    ["Completed", dashboardData.completedBookings],
   ];
 
   return (
-    <div className="px-4 pt-10 md:px-10">
+    <div className="max-w-5xl">
       <Title title="Dashboard" subTitle="Your items, bookings, revenue and recent activity" />
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 my-8 max-w-4xl">
-        {cards.map(([title, value, icon]) => (
-          <div
-            key={title}
-            className="flex gap-2 items-center justify-between p-4 rounded-md border border-borderColor"
-          >
-            <div>
-              <h2 className="text-xs text-gray-500">{title}</h2>
-              <p className="text-lg font-semibold">{value}</p>
-            </div>
-            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100">
-              <img src={icon} alt="" className="h-4 w-4" />
-            </div>
+      <div className="mt-8 grid gap-4 lg:grid-cols-[1.2fr_2fr]">
+        <div className="flex flex-col justify-between rounded-2xl bg-brand-900 p-6 text-white">
+          <div>
+            <h2 className="text-base">Monthly Revenue</h2>
+            <p className="mt-0.5 text-sm text-brand-100">Rent from bookings made this month</p>
           </div>
-        ))}
-      </div>
+          <div className="mt-8">
+            <p className="text-4xl font-semibold tracking-tight tabular-nums">
+              {formatMoney(dashboardData.monthlyRevenue)}
+            </p>
+            <p className="mt-1 text-sm tabular-nums text-brand-100">
+              All time: {formatMoney(dashboardData.totalRevenue)}
+            </p>
+          </div>
+        </div>
 
-      <div className="flex flex-wrap items-start gap-6 mb-8 w-full">
-        <div className="p-4 md:p-6 border border-borderColor rounded-md max-w-lg w-full">
-          <h2 className="text-lg font-medium">Recent Bookings</h2>
-          <p className="text-gray-500">Latest customer bookings</p>
-          {dashboardData.recentBookings.length === 0 && (
-            <p className="text-sm text-gray-400 mt-4">No bookings yet</p>
-          )}
-          {dashboardData.recentBookings.map((booking) => (
-            <div key={booking._id} className="mt-4 flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="truncate">{booking.item?.itemName ?? "Removed item"}</p>
-                <p className="text-sm text-gray-500">{new Date(booking.createdAt).toLocaleDateString("en-IN")}</p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <p className="text-sm text-gray-500">{formatMoney(booking.ownerEarning ?? booking.price)}</p>
-                <StatusBadge status={booking.status} />
-              </div>
+        <dl className="card grid grid-cols-2 overflow-hidden">
+          {cards.map(([title, value], index) => (
+            <div
+              key={title}
+              className={`border-line p-5 sm:p-6 ${index % 2 ? "border-l" : ""} ${index > 1 ? "border-t" : ""}`}
+            >
+              <dt className="text-sm text-muted">{title}</dt>
+              <dd className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{value}</dd>
             </div>
           ))}
-        </div>
-
-        <div className="p-4 md:p-6 mb-6 border border-borderColor rounded-md w-full md:max-w-xs">
-          <h2 className="text-lg font-medium">Monthly Revenue</h2>
-          <p className="text-gray-500">Rent from bookings made this month</p>
-          <p className="text-3xl mt-6 font-semibold text-teal-600">{formatMoney(dashboardData.monthlyRevenue)}</p>
-          <p className="text-sm text-gray-500 mt-2">All time: {formatMoney(dashboardData.totalRevenue)}</p>
-        </div>
+        </dl>
       </div>
+
+      <section className="card mt-4">
+        <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
+          <h2 className="text-lg">Recent Bookings</h2>
+          <Link to="/owner/manage-bookings" className="text-link text-sm">
+            See all
+          </Link>
+        </div>
+        {dashboardData.recentBookings.length === 0 && (
+          <p className="px-6 py-10 text-center text-muted">No bookings yet</p>
+        )}
+        <ul className="divide-y divide-line">
+          {dashboardData.recentBookings.map((booking) => (
+            <li key={booking._id} className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{booking.item?.itemName ?? "Removed item"}</p>
+                <p className="text-sm text-muted">{new Date(booking.createdAt).toLocaleDateString("en-IN")}</p>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row-reverse sm:items-center sm:gap-6">
+                <p className="font-semibold tabular-nums sm:w-20 sm:text-right">
+                  {formatMoney(booking.ownerEarning ?? booking.price)}
+                </p>
+                <StatusBadge status={booking.status} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 };

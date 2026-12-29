@@ -88,56 +88,60 @@ const Conversation = ({ otherUserId }) => {
   if (!data) return <Notice title={error} action="All messages" onAction={() => navigate("/messages")} />;
 
   return (
-    <div className="bg-gray-50 min-h-[calc(100vh-64px)] py-6">
-      <div className="max-w-4xl mx-auto px-4 h-[80vh] flex flex-col">
-        <div className="bg-white rounded-t-2xl border p-4 flex items-center gap-4 shadow-sm">
-          <button onClick={() => navigate(-1)} aria-label="Back">
-            <ArrowLeft className="w-5 h-5" />
+    <div className="bg-canvas sm:py-6">
+      <div className="mx-auto flex h-[calc(100dvh-72px)] max-w-4xl flex-col overflow-hidden border-line bg-white sm:h-[calc(100dvh-120px)] sm:min-h-[28rem] sm:rounded-2xl sm:border">
+        <div className="flex items-center gap-3 border-b border-line p-3 sm:px-5 sm:py-4">
+          <button
+            onClick={() => navigate(-1)}
+            aria-label="Back"
+            className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-canvas"
+          >
+            <ArrowLeft className="h-5 w-5" />
           </button>
-          {item?.image && <img src={item.image} alt="" className="w-12 h-12 rounded-full object-cover" />}
+          {item?.image && <img src={item.image} alt="" className="h-12 w-12 rounded-xl object-cover" />}
           <div className="min-w-0">
-            <h1 className="font-bold truncate">{data.otherUser.name}</h1>
-            {item && <p className="text-xs text-gray-500 truncate">{item.itemName}</p>}
+            <h1 className="truncate">{data.otherUser.name}</h1>
+            {item && <p className="truncate text-sm text-muted">{item.itemName}</p>}
           </div>
         </div>
 
-        <div ref={listRef} className="flex-1 bg-white border-x p-4 overflow-y-auto flex flex-col gap-3">
+        <div ref={listRef} className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-4 sm:p-6">
           {hasMore && (
-            <button onClick={loadOlder} className="text-sm text-teal-600 font-semibold hover:underline">
+            <button onClick={loadOlder} className="text-link text-sm">
               Load older messages
             </button>
           )}
-          {messages.length === 0 && <p className="m-auto text-gray-400">Say hello to {data.otherUser.name}</p>}
+          {messages.length === 0 && <p className="m-auto text-muted">Say hello to {data.otherUser.name}</p>}
           {messages.map((message) => {
             const isMine = message.sender === user._id;
             return (
               <div key={message._id} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
                 <div
-                  className={`px-4 py-2 rounded-xl max-w-[80%] sm:max-w-md ${isMine ? "bg-teal-600 text-white" : "bg-gray-200"}`}
+                  className={`max-w-[80%] rounded-2xl px-4 py-2.5 sm:max-w-md ${isMine ? "rounded-br-md bg-brand-600 text-white" : "rounded-bl-md bg-canvas"}`}
                 >
                   <p className="whitespace-pre-wrap break-words">{message.text}</p>
-                  <time className="text-xs opacity-70 block text-right">{formatMessageTime(message.createdAt)}</time>
+                  <time className="mt-1 block text-right text-xs opacity-80">{formatMessageTime(message.createdAt)}</time>
                 </div>
               </div>
             );
           })}
         </div>
 
-        <form onSubmit={handleSendMessage} className="bg-white border rounded-b-2xl p-3 flex gap-2">
+        <form onSubmit={handleSendMessage} className="flex gap-2 border-t border-line p-3 sm:p-4">
           <input
             value={inputText}
             onChange={(event) => setInputText(event.target.value)}
             maxLength={2000}
             aria-label="Message"
             placeholder="Type a message..."
-            className="flex-1 min-w-0 border rounded px-3 py-2"
+            className="field min-w-0 flex-1"
           />
           <button
             disabled={sending || !inputText.trim()}
             aria-label="Send"
-            className="bg-teal-600 text-white px-4 rounded disabled:opacity-50"
+            className="btn btn-primary px-4"
           >
-            <Send className="w-4 h-4" />
+            <Send className="h-4 w-4" />
           </button>
         </form>
       </div>

@@ -1,52 +1,52 @@
-import { MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
+import { usePlace } from "../context/usePlace";
+import { distanceKm, formatDistance } from "../utils/distance";
 import { formatMoney } from "../utils/format";
 import Rating from "./Rating";
 import WishlistButton from "./WishlistButton";
 
-const ItemCard = ({ item }) => (
-  <article className="relative bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-xl transition-all duration-300 group flex flex-col h-full">
-    <div className="relative h-52 overflow-hidden">
-      <img
-        src={item.image}
-        alt={item.itemName}
-        loading="lazy"
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-      />
-      {/* Above the link that covers the card */}
-      <WishlistButton itemId={item._id} className="absolute top-3 right-3 z-10" />
-      <div className="absolute bottom-3 left-3 bg-white/90 px-2 py-1 rounded-md text-xs font-semibold text-gray-700 shadow-sm">
-        {item.category}
+const ItemCard = ({ item }) => {
+  const { place } = usePlace();
+  return (
+    <article className="group relative">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-canvas">
+        <img
+          src={item.image}
+          alt={item.itemName}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+        />
+        {/* Above the link that covers the card */}
+        <WishlistButton itemId={item._id} className="absolute right-3 top-3 z-10" />
+        {!item.isAvailable && (
+          <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-semibold">
+            Not available
+          </span>
+        )}
       </div>
-    </div>
 
-    <div className="p-5 flex flex-col flex-grow">
-      <h3 className="font-bold text-lg text-gray-900 leading-tight line-clamp-2 mb-1">
-        {/* The ::after layer makes the whole card clickable */}
-        <Link to={`/item/${item._id}`} className="after:absolute after:inset-0">
-          {item.itemName}
-        </Link>
-      </h3>
-      <p className="text-sm text-gray-500 mb-2">
-        {item.brand} • {item.model}
+      <div className="mt-3.5 flex items-start justify-between gap-3">
+        <h3 className="line-clamp-2 text-base leading-snug">
+          {/* The ::after layer makes the whole card clickable */}
+          <Link
+            to={`/item/${item._id}`}
+            className="underline-offset-4 after:absolute after:inset-0 after:rounded-2xl group-hover:underline"
+          >
+            {item.itemName}
+          </Link>
+        </h3>
+        <Rating average={item.ratingAverage} count={item.ratingCount} compact />
+      </div>
+      <p className="mt-0.5 truncate text-sm text-muted">
+        {item.locationName}
+        {place && ` · ${formatDistance(distanceKm(place, item))} away`}
       </p>
-      <Rating average={item.ratingAverage} count={item.ratingCount} />
-      <div className="flex items-center gap-1 text-sm text-gray-500 mt-2 mb-4">
-        <MapPin className="w-4 h-4 shrink-0" />
-        <span className="truncate">{item.locationName}</span>
-      </div>
-
-      <div className="mt-auto flex items-center justify-between pt-4 border-t border-gray-100">
-        <div>
-          <span className="text-xl font-extrabold text-teal-600">{formatMoney(item.pricePerMonth)}</span>
-          <span className="text-sm text-gray-500"> / month</span>
-        </div>
-        <span className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium group-hover:bg-slate-800">
-          {item.isAvailable ? "Rent" : "View"}
-        </span>
-      </div>
-    </div>
-  </article>
-);
+      <p className="mt-2 tabular-nums">
+        <span className="font-semibold">{formatMoney(item.pricePerMonth)}</span>
+        <span className="text-sm text-muted"> / month</span>
+      </p>
+    </article>
+  );
+};
 
 export default ItemCard;

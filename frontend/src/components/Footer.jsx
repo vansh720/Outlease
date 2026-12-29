@@ -1,107 +1,49 @@
-import React from "react";
 import { Link } from "react-router-dom";
+import { RADIUS_KM } from "../utils/constants";
 
-const Footer = () => {
-  return (
-    <footer className="bg-slate-950 text-gray-400 py-12 border-t border-slate-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+const COLUMNS = [
+  ["Explore", [["/all-items", "Browse Items"], ["/map", "Explore Map"], ["/support", "Support"]]],
+  ["Account", [["/profile", "My Profile"], ["/my-bookings", "My Bookings"], ["/messages", "Messages"]]],
+  [
+    "Owner",
+    [
+      ["/owner/add-items", "List an Item"],
+      ["/owner/manage-items", "Manage Items"],
+      ["/owner/manage-bookings", "Manage Bookings"],
+    ],
+  ],
+];
 
-        {/* GRID */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-8">
-
-          {/* BRAND */}
-          <div>
-            <h2 className="text-lg font-bold text-white mb-4">OUTLEASE</h2>
-            <p className="text-sm text-slate-500">
-              Rent smarter. Discover items around you, list what you own, and connect instantly.
-            </p>
-          </div>
-
-          {/* EXPLORE */}
-          <div>
-            <h4 className="text-white font-semibold mb-4">Explore</h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link to="/all-items" className="hover:text-teal-400 transition">
-                  Browse Items
-                </Link>
-              </li>
-              <li>
-                <Link to="/map" className="hover:text-teal-400 transition">
-                  Explore Map
-                </Link>
-              </li>
-              <li>
-                <Link to="/all-items" className="hover:text-teal-400 transition">
-                  New Listings
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* ACCOUNT */}
-          <div>
-            <h4 className="text-white font-semibold mb-4">Account</h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link to="/profile" className="hover:text-teal-400 transition">
-                  My Profile
-                </Link>
-              </li>
-              <li>
-                <Link to="/my-bookings" className="hover:text-teal-400 transition">
-                  My Bookings
-                </Link>
-              </li>
-              <li>
-                <Link to="/messages" className="hover:text-teal-400 transition">
-                  Messages
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* OWNER */}
-          <div>
-            <h4 className="text-white font-semibold mb-4">Owner</h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link to="/owner/add-items" className="hover:text-teal-400 transition">
-                  List an Item
-                </Link>
-              </li>
-              <li>
-                <Link to="/owner/manage-items" className="hover:text-teal-400 transition">
-                  Manage Items
-                </Link>
-              </li>
-              <li>
-                <Link to="/owner/manage-bookings" className="hover:text-teal-400 transition">
-                  Manage Bookings
-                </Link>
-              </li>
-            </ul>
-          </div>
-
+const Footer = () => (
+  <footer className="border-t border-line bg-canvas">
+    <div className="page py-14">
+      <div className="grid gap-10 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <div className="sm:col-span-3 lg:col-span-1">
+          <p className="text-xl font-semibold tracking-tight text-brand-700">Outlease</p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
+            Rent what you need from people within {RADIUS_KM} km, and earn from what you own.
+          </p>
         </div>
-
-        {/* BOTTOM */}
-        <div className="pt-6 border-t border-slate-800 text-sm flex flex-col md:flex-row justify-between items-center gap-4">
-          <p>© {new Date().getFullYear()} Outlease Marketplace. All rights reserved.</p>
-
-          <div className="flex gap-6">
-            <Link to="/support" className="hover:text-white transition">
-              Support
-            </Link>
-            <Link to="/profile" className="hover:text-white transition">
-              Profile
-            </Link>
+        {COLUMNS.map(([title, links]) => (
+          <div key={title}>
+            <h2 className="text-sm">{title}</h2>
+            <ul className="mt-3 text-sm text-muted">
+              {links.map(([to, label]) => (
+                <li key={to}>
+                  <Link to={to} className="inline-block py-1.5 transition-colors hover:text-ink">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
-
+        ))}
       </div>
-    </footer>
-  );
-};
+      <p className="mt-12 border-t border-line pt-6 text-sm text-muted">
+        © {new Date().getFullYear()} Outlease Marketplace. All rights reserved.
+      </p>
+    </div>
+  </footer>
+);
 
 export default Footer;

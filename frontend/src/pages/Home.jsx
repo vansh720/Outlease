@@ -1,331 +1,135 @@
-import {
-  ChevronRight,
-  MapPin,
-  PlusCircle,
-  RefreshCcw,
-  Search,
-  ShieldCheck,
-  Star,
-} from "lucide-react";
+import { Map, Plus, Search, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import EarnBanner from "../components/EarnBanner";
-import ItemCard from "../components/ItemCard";
+import ItemGrid, { ItemGridSkeleton } from "../components/ItemGrid";
 import Notice from "../components/Notice";
+import PlaceButton from "../components/PlaceButton";
+import PlacePrompt from "../components/PlacePrompt";
+import { usePlace } from "../context/usePlace";
 import { useFetch } from "../hooks/useFetch";
-import { CATEGORIES } from "../utils/constants";
-import { formatMoney } from "../utils/format";
+import { CATEGORIES, RADIUS_KM } from "../utils/constants";
 
-const Hero = ({ items }) => {
+const PHOTOS = [
+  ["Photography", "1516035069371-29a1b244cc32", "aspect-[4/3] lg:aspect-[4/5]"],
+  ["Camping", "1504280390367-361c6d9f38f4", "aspect-[4/3]"],
+  ["Tools", "1504148455328-c376907d081c", "aspect-[4/3]"],
+  ["Vehicle", "1485965120184-e220f721d03e", "aspect-[4/3] lg:aspect-[4/5]"],
+];
+
+const CategoryPhoto = ({ category, photo, className }) => (
+  <Link
+    to={`/all-items?category=${encodeURIComponent(category)}`}
+    className={`group relative block overflow-hidden rounded-2xl bg-line ${className}`}
+  >
+    <img
+      src={`https://images.unsplash.com/photo-${photo}?auto=format&fit=crop&w=640&q=75`}
+      alt=""
+      className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+    />
+    <span className="absolute bottom-3 left-3 rounded-full bg-white px-3.5 py-1.5 text-sm font-medium">
+      {category}
+    </span>
+  </Link>
+);
+
+const MODES = {
+  rent: {
+    label: "I want to Rent",
+    title: "Access what you need, without buying it.",
+    text: "From power tools to party supplies. Rent high-quality items from people in your neighborhood for a fraction of the cost.",
+  },
+  earn: {
+    label: "I want to Earn",
+    title: "Turn your idle items into extra income.",
+    text: "Your unused camera, drill, or camping gear could be making you money. List it securely and start earning today.",
+  },
+};
+
+const Hero = () => {
   const navigate = useNavigate();
   const [mode, setMode] = useState("rent");
-  const [frontItem, backItem, middleItem] = items;
+  const { title, text } = MODES[mode];
 
   const handleSearch = (event) => {
     event.preventDefault();
-    const text = new FormData(event.currentTarget).get("search").trim();
-    navigate(text ? `/all-items?search=${encodeURIComponent(text)}` : "/all-items");
+    const search = new FormData(event.currentTarget).get("search").trim();
+    navigate(search ? `/all-items?search=${encodeURIComponent(search)}` : "/all-items");
   };
 
   return (
-    <div className="relative bg-white overflow-hidden pt-16 pb-24 lg:pt-24 lg:pb-32 border-b border-gray-100">
-      {/* Modern abstract animated background blobs */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-teal-100 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob"></div>
-        <div
-          className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-slate-200 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob"
-          style={{ animationDelay: "2s" }}
-        ></div>
-        <div
-          className="absolute bottom-[-20%] left-[20%] w-[40%] h-[40%] bg-cyan-100 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob"
-          style={{ animationDelay: "4s" }}
-        ></div>
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          {/* Left Column: Interactive Content */}
-          <div className="text-center lg:text-left">
-            {/* Mode Toggle */}
-            <div className="inline-flex bg-gray-100/80 backdrop-blur-sm rounded-full p-1.5 mb-8 shadow-inner border border-gray-200">
+    <section className="border-b border-line bg-canvas">
+      <div className="page grid items-center gap-12 py-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-20">
+        <div className="min-w-0">
+          <div className="inline-flex rounded-full border border-line bg-white p-1">
+            {Object.entries(MODES).map(([key, { label }]) => (
               <button
-                onClick={() => setMode("rent")}
-                className={`px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300 ${
-                  mode === "rent"
-                    ? "bg-white text-teal-600 shadow-md transform scale-105"
-                    : "text-gray-500 hover:text-gray-700"
-                }`}
+                key={key}
+                type="button"
+                onClick={() => setMode(key)}
+                aria-pressed={mode === key}
+                className="min-h-[40px] rounded-full px-5 text-sm font-medium text-muted transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-white"
               >
-                I want to Rent
+                {label}
               </button>
-              <button
-                onClick={() => setMode("lend")}
-                className={`px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300 ${
-                  mode === "lend"
-                    ? "bg-white text-slate-800 shadow-md transform scale-105"
-                    : "text-gray-500 hover:text-gray-700"
-                }`}
-              >
-                I want to Earn
-              </button>
-            </div>
-
-            {/* Dynamic Text Container (Fixed height to prevent layout shift) */}
-            <div className="h-56 sm:h-48 relative">
-              {/* Rent Content */}
-              <div
-                className={`absolute inset-0 transition-all duration-500 transform ${mode === "rent" ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"}`}
-              >
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 leading-tight mb-4 tracking-tight">
-                  Access what you need, <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-500">
-                    without buying it.
-                  </span>
-                </h1>
-                <p className="text-lg text-gray-600 max-w-xl mx-auto lg:mx-0">
-                  From power tools to party supplies. Rent high-quality items
-                  from people in your neighborhood for a fraction of the cost.
-                </p>
-              </div>
-
-              {/* Lend Content */}
-              <div
-                className={`absolute inset-0 transition-all duration-500 transform ${mode === "lend" ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4 pointer-events-none"}`}
-              >
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 leading-tight mb-4 tracking-tight">
-                  Turn your idle items <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-slate-700 to-slate-900">
-                    into extra income.
-                  </span>
-                </h1>
-                <p className="text-lg text-gray-600 max-w-xl mx-auto lg:mx-0">
-                  Your unused camera, drill, or camping gear could be making you
-                  money. List it securely and start earning today.
-                </p>
-              </div>
-            </div>
-
-            {/* Interactive Search / Action Bar */}
-            <div className="mt-8 max-w-xl mx-auto lg:mx-0 pt-10">
-              {mode === "rent" ? (
-                <form
-                  onSubmit={handleSearch}
-                  className="flex flex-col sm:flex-row gap-3 bg-white/80 backdrop-blur-md p-2 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-gray-100 relative z-20"
-                >
-                  <div className="flex-1 flex items-center px-4 bg-gray-50/50 rounded-xl hover:bg-gray-50 transition-colors">
-                    <Search className="w-5 h-5 text-gray-400" />
-                    <input
-                      type="search"
-                      name="search"
-                      aria-label="Search items"
-                      placeholder="What are you looking for?"
-                      className="w-full bg-transparent border-none focus:ring-0 px-3 py-3.5 text-gray-700 outline-none placeholder-gray-400"
-                    />
-                  </div>
-                  <button
-                    className="bg-teal-600 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-teal-700 transition-colors shadow-lg shadow-teal-200/50 w-full sm:w-auto"
-                    type="submit"
-                  >
-                    Search
-                  </button>
-                </form>
-              ) : (
-                <div className="flex flex-col sm:flex-row gap-4 relative z-20">
-                  <button
-                    className="bg-slate-800 text-white px-8 py-4 rounded-2xl font-bold hover:bg-slate-900 transition-all shadow-lg shadow-slate-200/50 flex items-center justify-center gap-2 transform hover:-translate-y-0.5"
-                    onClick={() => navigate("/owner/add-items")}
-                  >
-                    <PlusCircle className="w-5 h-5" /> Start Earning Now
-                  </button>
-                  <button
-                    className="bg-white border-2 border-gray-200 text-gray-700 px-8 py-4 rounded-2xl font-bold hover:border-gray-300 hover:bg-gray-50 transition-all flex items-center justify-center shadow-sm"
-                    onClick={() => navigate("/owner")}
-                  >
-                    Estimate Earnings
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Trust Badges */}
-            <div className="mt-10 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-sm font-medium text-gray-500">
-              <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-gray-100 shadow-sm">
-                <div className="bg-green-100 p-1 rounded-full">
-                  <ShieldCheck className="w-4 h-4 text-green-600" />
-                </div>{" "}
-                Verified Users
-              </div>
-              <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-gray-100 shadow-sm">
-                <div className="bg-blue-100 p-1 rounded-full">
-                  <ShieldCheck className="w-4 h-4 text-blue-600" />
-                </div>{" "}
-                Insured Rentals
-              </div>
-            </div>
+            ))}
           </div>
 
-          {/* Right Column: Interactive Visual Stack */}
-          <div className="relative h-[450px] hidden lg:block perspective-1000 mt-10">
-            {/* Hover area triggering the group spread */}
-            <div className="absolute inset-0 group cursor-pointer z-30">
-              {/* Card 1 - Back */}
-              {backItem && (
-                <div className="absolute top-10 right-24 w-64 bg-white p-4 rounded-2xl shadow-xl border border-gray-100 transform transition-all duration-700 ease-out group-hover:-translate-y-12 group-hover:translate-x-12 group-hover:rotate-6 z-10 opacity-80 group-hover:opacity-100">
-                  <img
-                    src={backItem.image}
-                    alt=""
-                    className="w-full h-32 object-cover rounded-xl mb-3"
-                  />
-                  <div className="flex justify-between items-center mb-2">
-                    <div className="h-4 w-1/2 bg-gray-200 rounded"></div>
-                    <div className="h-4 w-12 bg-gray-100 rounded"></div>
-                  </div>
-                  <div className="h-3 w-1/3 bg-gray-100 rounded"></div>
-                </div>
-              )}
-
-              {/* Card 2 - Middle */}
-              {middleItem && (
-                <div className="absolute top-20 right-12 w-72 bg-white p-4 rounded-2xl shadow-2xl border border-gray-100 transform transition-all duration-700 ease-out group-hover:-translate-x-16 group-hover:-translate-y-4 group-hover:-rotate-3 z-20 opacity-95 group-hover:opacity-100">
-                  <img
-                    src={middleItem.image}
-                    alt=""
-                    className="w-full h-40 object-cover rounded-xl mb-3"
-                  />
-                  <div className="flex justify-between items-center mb-2">
-                    <div className="h-5 w-2/3 bg-gray-200 rounded"></div>
-                    <div className="h-6 w-16 bg-purple-100 rounded-full"></div>
-                  </div>
-                  <div className="h-3 w-1/3 bg-gray-100 rounded"></div>
-                </div>
-              )}
-
-              {/* Card 3 - Front Main */}
-              {frontItem && (
-                <div className="absolute top-32 right-32 w-80 bg-white/90 backdrop-blur-xl p-5 rounded-3xl shadow-[0_20px_60px_rgb(0,0,0,0.15)] border border-white/50 transform transition-all duration-700 ease-out group-hover:translate-y-6 group-hover:-translate-x-2 group-hover:scale-105 z-30">
-                  <div className="absolute -top-4 -right-4 bg-yellow-400 text-yellow-900 text-xs font-bold px-3 py-1.5 rounded-full shadow-lg transform rotate-12 flex items-center gap-1 border-2 border-white">
-                    <Star className="w-3 h-3 fill-current" /> New
-                  </div>
-                  <img
-                    src={frontItem.image}
-                    alt={frontItem.itemName}
-                    className="w-full h-48 object-cover rounded-2xl mb-4 shadow-inner"
-                  />
-
-                  <div className="flex justify-between items-start mb-2">
-                    <div>
-                      <h3 className="text-lg font-bold text-gray-900 leading-tight">
-                        {frontItem.itemName}
-                      </h3>
-
-                      <p className="text-gray-500 text-xs mt-1.5 flex items-center gap-1">
-                        <MapPin className="w-3 h-3" />
-                        {frontItem.locationName}
-                      </p>
-                    </div>
-
-                    <div className="bg-teal-50 text-teal-700 px-3 py-1 rounded-lg text-sm font-bold border border-teal-100">
-                      {formatMoney(frontItem.pricePerMonth)}
-                      <span className="text-xs font-normal text-teal-500">
-                        /mo
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Dynamically changing CTA based on mode */}
-                  {mode === "rent" ? (
-                    <button
-                      className="w-full mt-4 bg-gray-900 text-white py-3 rounded-xl text-sm font-semibold hover:bg-gray-800 transition-colors shadow-md"
-                      onClick={() => navigate(`/item/${frontItem._id}`)}
-                    >
-                      Request to Rent
-                    </button>
-                  ) : (
-                    <div className="w-full mt-4 bg-green-50 border border-green-200 text-green-700 py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm">
-                      <span className="relative flex h-2.5 w-2.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-                      </span>
-                      Listed at {formatMoney(frontItem.pricePerMonth)}/mo
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+          <div key={mode} className="animate-rise">
+            <h1 className="mt-7 text-[2.5rem] leading-[1.06] tracking-[-0.03em] sm:text-6xl sm:leading-[1.04]">
+              {title}
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">{text}</p>
           </div>
-        </div>
-      </div>
 
-      {/* Global styles for custom animations */}
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-        @keyframes blob {
-          0% { transform: translate(0px, 0px) scale(1); }
-          33% { transform: translate(30px, -50px) scale(1.1); }
-          66% { transform: translate(-20px, 20px) scale(0.9); }
-          100% { transform: translate(0px, 0px) scale(1); }
-        }
-        .animate-blob {
-          animation: blob 7s infinite;
-        }
-      `,
-        }}
-      />
-    </div>
-  );
-};
-
-const HowItWorks = () => {
-  const steps = [
-    {
-      icon: <Search className="w-8 h-8 text-teal-600" />,
-      title: "1. Find & Request",
-      desc: "Browse local items, check availability, and send a rental request to the owner.",
-    },
-    {
-      icon: <ShieldCheck className="w-8 h-8 text-teal-600" />,
-      title: "2. Verify & Pay",
-      desc: "Securely pay through our platform. All users and transactions are verified.",
-    },
-    {
-      icon: <RefreshCcw className="w-8 h-8 text-teal-600" />,
-      title: "3. Use & Return",
-      desc: "Pick up the item, use it for your specified time, and return it safely.",
-    },
-  ];
-  return (
-    <section className="py-20 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">
-            How Outlease Works
-          </h2>
-          <p className="text-gray-600 text-lg">
-            A safe, simple, and sustainable way to access the things you need
-            without buying them.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {steps.map((step, idx) => (
-            <div
-              key={idx}
-              className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 text-center relative"
-            >
-              <div className="w-16 h-16 bg-teal-50 rounded-2xl flex items-center justify-center mx-auto mb-6 transform rotate-3">
-                {step.icon}
+          <div className="mt-9 lg:min-h-[4.5rem]">
+            {mode === "rent" ? (
+              <form
+                onSubmit={handleSearch}
+                className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-2 shadow-card sm:flex-row sm:items-center"
+              >
+                <label className="flex min-w-0 flex-1 items-center gap-3 px-3">
+                  <Search className="h-5 w-5 shrink-0 text-muted" />
+                  <input
+                    type="search"
+                    name="search"
+                    aria-label="Search items"
+                    placeholder="What are you looking for?"
+                    className="h-12 w-full min-w-0 bg-transparent outline-none placeholder:text-muted/80"
+                  />
+                </label>
+                <PlaceButton className="h-12 border-t border-line px-3 text-sm font-medium sm:h-9 sm:border-l sm:border-t-0 sm:pl-4" />
+                <button type="submit" className="btn btn-primary h-12 px-6">
+                  Search
+                </button>
+              </form>
+            ) : (
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Link to="/owner/add-items" className="btn btn-primary h-12 px-6">
+                  <Plus className="h-4 w-4" /> Start Earning Now
+                </Link>
+                <Link to="/owner" className="btn btn-secondary h-12 px-6">
+                  Estimate Earnings
+                </Link>
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">
-                {step.title}
-              </h3>
-              <p className="text-gray-600">{step.desc}</p>
+            )}
+          </div>
 
-              {idx < 2 && (
-                <div className="hidden md:block absolute top-1/2 -right-6 transform -translate-y-1/2 text-gray-300">
-                  <ChevronRight className="w-10 h-10" />
-                </div>
-              )}
+          <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+            {["Verified Users", "Insured Rentals"].map((claim) => (
+              <li key={claim} className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-brand-600" /> {claim}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          {[PHOTOS.slice(0, 2), PHOTOS.slice(2)].map((column, index) => (
+            <div key={index} className="space-y-4">
+              {column.map(([category, photo, className]) => (
+                <CategoryPhoto key={category} category={category} photo={photo} className={className} />
+              ))}
             </div>
           ))}
         </div>
@@ -334,82 +138,100 @@ const HowItWorks = () => {
   );
 };
 
-export default function Home() {
-  const navigate = useNavigate();
-  const [activeCategory, setActiveCategory] = useState("");
-  const { data: latest } = useFetch("/api/items?limit=6");
+const STEPS = [
+  ["Find & Request", "Browse local items, check availability, and send a rental request to the owner."],
+  ["Verify & Pay", "Securely pay through our platform. All users and transactions are verified."],
+  ["Use & Return", "Pick up the item, use it for your specified time, and return it safely."],
+];
+
+const HowItWorks = () => (
+  <section className="page py-24">
+    <h2 className="text-3xl sm:text-4xl">How Outlease works</h2>
+    <p className="mt-3 max-w-xl text-lg text-muted">
+      A safe, simple, and sustainable way to access the things you need without buying them.
+    </p>
+    <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+      {STEPS.map(([title, text], index) => (
+        <li key={title} className="border-t-2 border-ink pt-5">
+          <span className="text-sm font-semibold text-brand-600">Step {index + 1}</span>
+          <h3 className="mt-2 text-xl">{title}</h3>
+          <p className="mt-2 leading-relaxed text-muted">{text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+);
+
+const NearbyItems = () => {
+  const { place } = usePlace();
+  const [category, setCategory] = useState("");
   const { data, error, loading, reload } = useFetch(
-    `/api/items?limit=6${activeCategory && `&category=${encodeURIComponent(activeCategory)}`}`,
+    place &&
+      `/api/items?${new URLSearchParams({ lat: place.lat, lng: place.lng, limit: 8, sort: "latest", ...(category && { category }) })}`,
   );
 
+  if (!place) return <PlacePrompt />;
   return (
-    <div className="min-h-screen bg-white font-sans text-gray-900 selection:bg-teal-100 selection:text-teal-900">
-      <main>
-        <Hero items={latest?.items ?? []} />
-        <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-            <div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">Newest items</h2>
-              <p className="text-gray-600">
-                Discover appliances, electronics, and more in your neighborhood.
-              </p>
-            </div>
-            <button
-              className="text-teal-600 font-semibold flex items-center gap-1 hover:text-teal-700 transition-colors"
-              onClick={() => navigate("/map")}
-            >
-              View Map <MapPin className="w-4 h-4" />
-            </button>
-          </div>
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div>
+          <h2 className="text-3xl sm:text-4xl">Newest items</h2>
+          <PlaceButton className="mt-2 min-h-[32px] text-muted hover:text-ink" />
+        </div>
+        <Link to="/map" className="btn btn-secondary">
+          <Map className="h-4 w-4" /> View Map
+        </Link>
+      </div>
 
-          <div className="flex overflow-x-auto pb-4 mb-6 gap-3">
-            {["", ...CATEGORIES].map((category) => (
-              <button
-                key={category}
-                onClick={() => setActiveCategory(category)}
-                aria-pressed={activeCategory === category}
-                className={`whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-medium transition-all ${
-                  activeCategory === category
-                    ? "bg-slate-900 text-white shadow-md"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                }`}
-              >
-                {category || "All Items"}
-              </button>
-            ))}
-          </div>
+      <div className="-mx-4 mb-8 mt-6 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        {["", ...CATEGORIES].map((name) => (
+          <button
+            key={name}
+            type="button"
+            onClick={() => setCategory(name)}
+            aria-pressed={category === name}
+            className="chip shrink-0"
+          >
+            {name || "All Items"}
+          </button>
+        ))}
+      </div>
 
-          {loading ? (
-            <p className="text-center py-20 text-gray-400">Loading items...</p>
-          ) : !data ? (
-            <Notice title={error} action="Try again" onAction={reload} />
-          ) : data.items.length === 0 ? (
-            <Notice title={activeCategory ? "Nothing in this category right now" : "No items available right now"} />
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {data.items.map((item) => (
-                <ItemCard key={item._id} item={item} />
-              ))}
-            </div>
-          )}
-
+      {loading ? (
+        <ItemGridSkeleton />
+      ) : !data ? (
+        <Notice title={error} action="Try again" onAction={reload} />
+      ) : data.items.length === 0 ? (
+        <Notice
+          title={`${category ? "Nothing in this category" : "No items"} within ${RADIUS_KM} km yet`}
+          text="Try another city, or be the first to list something here."
+        />
+      ) : (
+        <>
+          <ItemGrid items={data.items} />
           <div className="mt-12 text-center">
-            <button
-              className="bg-white border-2 border-gray-200 text-gray-800 px-8 py-3 rounded-xl font-bold hover:border-gray-300 hover:bg-gray-50 transition-colors"
-              onClick={() =>
-                navigate(
-                  activeCategory ? `/all-items?category=${encodeURIComponent(activeCategory)}` : "/all-items",
-                )
-              }
+            <Link
+              to={category ? `/all-items?category=${encodeURIComponent(category)}` : "/all-items"}
+              className="btn btn-secondary px-8"
             >
               See all items
-            </button>
+            </Link>
           </div>
-        </section>
-
-        <HowItWorks />
-        <EarnBanner />
-      </main>
-    </div>
+        </>
+      )}
+    </>
   );
-}
+};
+
+const Home = () => (
+  <main>
+    <Hero />
+    <section className="page pt-20">
+      <NearbyItems />
+    </section>
+    <HowItWorks />
+    <EarnBanner />
+  </main>
+);
+
+export default Home;

@@ -1,14 +1,14 @@
 const STYLES = {
-  pending: ["Waiting for approval", "text-yellow-700 bg-yellow-100"],
-  confirmed: ["Confirmed", "text-blue-700 bg-blue-100"],
-  completed: ["Completed", "text-green-700 bg-green-100"],
-  cancelled: ["Cancelled", "text-red-700 bg-red-100"],
+  pending: ["Waiting for approval", "bg-amber-50 text-amber-800"],
+  confirmed: ["Confirmed", "bg-brand-50 text-brand-700"],
+  completed: ["Completed", "bg-canvas text-ink"],
+  cancelled: ["Cancelled", "bg-red-50 text-red-700"],
 };
 
 const StatusBadge = ({ status }) => {
-  const [label, style] = STYLES[status] ?? [status, "text-gray-700 bg-gray-100"];
+  const [label, style] = STYLES[status] ?? [status, "bg-canvas text-ink"];
   return (
-    <span className={`inline-block whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${style}`}>
+    <span className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${style}`}>
       {label}
     </span>
   );

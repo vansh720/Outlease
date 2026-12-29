@@ -1,7 +1,6 @@
-import { X } from "lucide-react";
+import { ImagePlus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { assets } from "../../assets/assets";
 import { MAX_PHOTO_MB, MAX_PHOTOS, PHOTO_TYPES } from "../../utils/constants";
 
 const FilePreview = ({ file }) => {
@@ -28,12 +27,12 @@ const PhotoPicker = ({ photos, onChange }) => {
 
   return (
     <div>
-      <p className="mb-2">Photos (up to {MAX_PHOTOS}, the first one is the cover)</p>
+      <p className="label mb-2">Photos (up to {MAX_PHOTOS}, the first one is the cover)</p>
       <div className="flex flex-wrap gap-3">
         {photos.map((photo, index) => (
           <div
             key={typeof photo === "string" ? photo : `${photo.name}-${photo.size}-${photo.lastModified}-${index}`}
-            className="relative w-20 h-20 rounded-md overflow-hidden border"
+            className="relative h-24 w-24 overflow-hidden rounded-xl border border-line"
           >
             {typeof photo === "string" ? (
               <img src={photo} alt="" className="w-full h-full object-cover" />
@@ -44,15 +43,15 @@ const PhotoPicker = ({ photos, onChange }) => {
               type="button"
               aria-label={`Remove photo ${index + 1}`}
               onClick={() => onChange(photos.filter((_, other) => other !== index))}
-              className="absolute top-1 right-1 bg-black/60 text-white rounded-full p-0.5"
+              className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-ink/80 text-white"
             >
-              <X className="w-3 h-3" />
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         ))}
         {photos.length < MAX_PHOTOS && (
-          <label className="w-20 h-20 rounded-md border border-dashed flex items-center justify-center cursor-pointer hover:bg-gray-50 focus-within:ring-2 focus-within:ring-teal-500">
-            <img src={assets.upload_icon} alt="" className="h-10" />
+          <label className="flex h-24 w-24 cursor-pointer items-center justify-center rounded-xl border border-dashed border-ink/30 text-muted transition-colors focus-within:ring-2 focus-within:ring-brand-600 hover:border-ink hover:text-ink">
+            <ImagePlus className="h-6 w-6" />
             <input
               type="file"
               accept={PHOTO_TYPES}

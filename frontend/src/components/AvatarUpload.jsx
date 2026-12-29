@@ -1,9 +1,10 @@
+import { Camera } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { assets } from "../assets/assets";
 import { useAppContext } from "../context/useAppContext";
 import api from "../services/api";
 import { PHOTO_TYPES } from "../utils/constants";
+import Avatar from "./Avatar";
 
 const AvatarUpload = ({ className }) => {
   const { user, fetchUser } = useAppContext();
@@ -28,12 +29,8 @@ const AvatarUpload = ({ className }) => {
   };
 
   return (
-    <label className={`group relative block cursor-pointer rounded-full overflow-hidden ${className}`}>
-      <img
-        src={user?.image || assets.user_profile}
-        alt="Your profile"
-        className={`w-full h-full object-cover ${saving ? "opacity-40" : ""}`}
-      />
+    <label className={`group relative block cursor-pointer overflow-hidden rounded-full focus-within:ring-2 focus-within:ring-brand-600 focus-within:ring-offset-2 ${className}`}>
+      <Avatar user={user} className={`h-full w-full text-xl ${saving ? "opacity-40" : ""}`} />
       <input
         type="file"
         accept={PHOTO_TYPES}
@@ -42,8 +39,8 @@ const AvatarUpload = ({ className }) => {
         onChange={upload}
         aria-label="Change profile picture"
       />
-      <span className="absolute inset-0 hidden group-hover:flex items-center justify-center bg-black/20">
-        <img src={assets.edit_icon} alt="" />
+      <span className="absolute inset-0 flex items-center justify-center bg-ink/50 text-white opacity-0 transition-opacity group-hover:opacity-100">
+        <Camera className="h-5 w-5" />
       </span>
     </label>
   );

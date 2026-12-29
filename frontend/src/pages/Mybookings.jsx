@@ -41,58 +41,58 @@ const BookingCard = ({ booking, onChange }) => {
   };
 
   return (
-    <li className="bg-white rounded-2xl p-5 shadow-sm border">
-      <div className="flex justify-between gap-4 flex-col sm:flex-row">
+    <li className="card p-5 sm:p-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row">
         <div className="flex gap-4 min-w-0">
           <img
             src={item?.image}
             alt=""
-            className="w-20 h-20 rounded-xl object-cover border bg-gray-100 shrink-0"
+            className="h-20 w-20 shrink-0 rounded-xl bg-canvas object-cover sm:h-24 sm:w-32"
           />
           <div className="min-w-0">
-            <h2 className="font-bold text-lg text-gray-900">
+            <h2 className="text-lg leading-snug">
               {item ? (
-                <Link to={`/item/${item._id}`} className="hover:text-teal-600">
+                <Link to={`/item/${item._id}`} className="underline-offset-4 hover:underline">
                   {item.itemName}
                 </Link>
               ) : (
                 "Item no longer listed"
               )}
             </h2>
-            <p className="text-sm text-gray-500 flex items-center gap-1 mt-1">
-              <MapPin className="w-4 h-4 shrink-0" /> <span className="truncate">{booking.pickupLocation}</span>
+            <p className="mt-1.5 flex items-center gap-2 text-sm text-muted">
+              <MapPin className="h-4 w-4 shrink-0" /> <span className="truncate">{booking.pickupLocation}</span>
             </p>
-            <p className="flex items-center gap-2 mt-2 text-sm text-gray-600">
-              <CalendarDays className="w-4 h-4 shrink-0" />
+            <p className="mt-1 flex items-center gap-2 text-sm text-muted">
+              <CalendarDays className="h-4 w-4 shrink-0" />
               {formatDay(booking.pickupDate)} → {formatDay(booking.returnDate)}
             </p>
           </div>
         </div>
         <div className="flex flex-col items-start sm:items-end gap-2 shrink-0">
           <StatusBadge status={booking.status} />
-          <p className="text-lg font-bold text-gray-900">
+          <p className="text-lg font-semibold tabular-nums">
             {formatMoney(booking.totalAmount ?? booking.price)}
           </p>
           {booking.deposit > 0 && (
-            <p className="text-xs text-gray-500">includes {formatMoney(booking.deposit)} deposit</p>
+            <p className="text-sm text-muted">includes {formatMoney(booking.deposit)} deposit</p>
           )}
         </div>
       </div>
 
-      {booking.cancelReason && <p className="text-sm text-gray-500 mt-3">{booking.cancelReason}</p>}
-      {refundNote(booking) && <p className="text-sm text-green-700 mt-2">{refundNote(booking)}</p>}
+      {booking.cancelReason && <p className="mt-4 text-sm text-muted">{booking.cancelReason}</p>}
+      {refundNote(booking) && <p className="mt-2 text-sm font-medium text-brand-700">{refundNote(booking)}</p>}
 
-      <div className="flex gap-4 mt-3 text-sm font-semibold">
-        <Link to={`/chat/${booking.owner}${item ? `?item=${item._id}` : ""}`} className="text-teal-600 hover:underline">
+      <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
+        <Link to={`/chat/${booking.owner}${item ? `?item=${item._id}` : ""}`} className="btn btn-secondary btn-sm">
           Message owner
         </Link>
         {booking.canCancel && (
-          <button onClick={cancel} disabled={busy} className="text-red-600 hover:underline disabled:opacity-50">
+          <button onClick={cancel} disabled={busy} className="btn btn-danger btn-sm">
             {busy ? "Cancelling..." : "Cancel booking"}
           </button>
         )}
         {booking.canReview && !reviewing && (
-          <button onClick={() => setReviewing(true)} className="text-amber-600 hover:underline">
+          <button onClick={() => setReviewing(true)} className="btn btn-primary btn-sm">
             Write a review
           </button>
         )}
@@ -111,13 +111,13 @@ const MyBookings = () => {
   if (loading) return <Loading />;
   if (!data) return <Notice title={error} action="Try again" onAction={reload} />;
   return (
-    <div className="bg-gray-50 min-h-screen py-8 px-4">
-      <div className="max-w-5xl mx-auto">
-        <h1 className="text-3xl font-bold mb-8 text-gray-900">My Bookings</h1>
+    <div className="min-h-screen bg-canvas px-4 py-10 sm:py-14">
+      <div className="mx-auto max-w-4xl">
+        <h1 className="page-title mb-8">My Bookings</h1>
         {data.bookings.length === 0 ? (
           <Notice title="No bookings yet" action="Browse items" onAction={() => navigate("/all-items")} />
         ) : (
-          <ul className="space-y-6">
+          <ul className="space-y-4">
             {data.bookings.map((booking) => (
               <BookingCard key={booking._id} booking={booking} onChange={reload} />
             ))}

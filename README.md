@@ -1,6 +1,6 @@
 # Outlease
 
-A marketplace for renting items from people nearby. React + Vite frontend, Express + MongoDB backend, Stripe payments, Socket.io chat.
+A marketplace for renting items from people nearby. Everyone sees only items within 10 km of them, measured from their GPS location or a city they pick. React + Vite frontend, Express + MongoDB backend, Stripe payments, Socket.io chat.
 
 ## Run it locally
 
@@ -24,6 +24,14 @@ To receive Stripe events locally, run this and put the secret it prints in `STRI
 
 ```bash
 stripe listen --forward-to localhost:3000/api/booking/webhook
+```
+
+To fill the site with sample items, register an account and then run:
+
+```bash
+cd backend
+npm run seed -- --owner=you@example.com   # add 22 items to your account
+npm run seed -- --remove                  # remove them again
 ```
 
 ## Checks

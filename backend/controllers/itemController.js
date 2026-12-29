@@ -5,6 +5,22 @@ import { asNumber, asObjectId, asPage, asString, escapeRegex } from "../utils/va
 
 const LISTED = { isAvailable: true, isDeleted: { $ne: true }, owner: { $ne: null } };
 
+// People only see items they can go and pick up
+const RADIUS_METRES = 10000;
+const EARTH_RADIUS_METRES = 6378100; // the value MongoDB uses
+
+const asPoint = (query) => [
+  asNumber(query.lng, "Longitude", { min: -180, max: 180 }),
+  asNumber(query.lat, "Latitude", { min: -90, max: 90 }),
+];
+const within = (point) => ({
+  $geoWithin: { $centerSphere: [point, RADIUS_METRES / EARTH_RADIUS_METRES] },
+});
+// Finds the same items as `within`, nearest first. MongoDB cannot count with it.
+const nearestTo = (point) => ({
+  $nearSphere: { $geometry: { type: "Point", coordinates: point }, $maxDistance: RADIUS_METRES },
+});
+
 const SORTS = {
   latest: { createdAt: -1, _id: -1 },
   price_asc: { pricePerMonth: 1, _id: 1 },
@@ -15,7 +31,8 @@ const SORTS = {
 export const listItems = async (req, res) => {
   const { query } = req;
   const { page, limit, skip } = asPage(query);
-  const filter = { ...LISTED };
+  const point = asPoint(query);
+  const filter = { ...LISTED, location: within(point) };
 
   const search = asString(query.search, "Search", { max: 100, optional: true });
   if (search) {
@@ -36,10 +53,11 @@ export const listItems = async (req, res) => {
     };
   }
 
+  const sort = Object.hasOwn(SORTS, query.sort ?? "") ? SORTS[query.sort] : null;
+  const found = sort ? Item.find(filter).sort(sort) : Item.find({ ...filter, location: nearestTo(point) });
   const [items, total] = await Promise.all([
-    Item.find(filter)
+    found
       .populate("owner", "name image")
-      .sort(Object.hasOwn(SORTS, query.sort ?? "") ? SORTS[query.sort] : SORTS.latest)
       .skip(skip)
       .limit(limit),
     Item.countDocuments(filter),
@@ -47,15 +65,9 @@ export const listItems = async (req, res) => {
   res.json({ success: true, items, total, page, pages: Math.ceil(total / limit) });
 };
 
+// For the map, which shows everything in the circle at once
 export const nearbyItems = async (req, res) => {
-  const lng = asNumber(req.query.lng, "Longitude", { min: -180, max: 180 });
-  const lat = asNumber(req.query.lat, "Latitude", { min: -90, max: 90 });
-  const items = await Item.find({
-    ...LISTED,
-    location: {
-      $near: { $geometry: { type: "Point", coordinates: [lng, lat] }, $maxDistance: 10000 },
-    },
-  }).limit(100);
+  const items = await Item.find({ ...LISTED, location: nearestTo(asPoint(req.query)) }).limit(100);
   res.json({ success: true, items });
 };
 

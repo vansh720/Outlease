@@ -1,6 +1,7 @@
-import { ArrowLeft, MapPin, MessageSquare } from "lucide-react";
+import { ArrowLeft, MapPin, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import Avatar from "../components/Avatar";
 import BookingPanel from "../components/BookingPanel";
 import ItemReviews from "../components/ItemReviews";
 import Loading from "../components/Loading";
@@ -8,30 +9,36 @@ import Notice from "../components/Notice";
 import Rating from "../components/Rating";
 import WishlistButton from "../components/WishlistButton";
 import { useAppContext } from "../context/useAppContext";
+import { usePlace } from "../context/usePlace";
 import { useFetch } from "../hooks/useFetch";
+import { distanceKm, formatDistance } from "../utils/distance";
+import { formatMoney } from "../utils/format";
 
 const Gallery = ({ item }) => {
   const photos = item.images.length ? item.images : [item.image];
   const [selected, setSelected] = useState(0);
   return (
     <div>
-      <div className="h-64 sm:h-96 rounded-2xl overflow-hidden relative shadow-sm">
-        <img src={photos[selected]} alt={item.itemName} className="w-full h-full object-cover" />
-        <div className="absolute top-4 left-4 bg-white/90 px-3 py-1.5 rounded-lg text-sm font-semibold text-gray-700 shadow-sm">
-          {item.category}
-        </div>
-        <WishlistButton itemId={item._id} className="absolute top-4 right-4" />
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-canvas sm:aspect-[16/10]">
+        <img
+          key={selected}
+          src={photos[selected]}
+          alt={item.itemName}
+          className="h-full w-full animate-rise object-cover"
+        />
+        <WishlistButton itemId={item._id} className="absolute right-4 top-4" />
       </div>
       {photos.length > 1 && (
-        <div className="flex gap-3 mt-3 overflow-x-auto p-1">
+        <div className="-mx-1 mt-3 flex gap-3 overflow-x-auto p-1">
           {photos.map((photo, index) => (
             <button
               key={photo}
               onClick={() => setSelected(index)}
               aria-label={`Photo ${index + 1}`}
-              className={`w-20 h-16 shrink-0 rounded-lg overflow-hidden ring-2 ${index === selected ? "ring-teal-600" : "ring-transparent"}`}
+              aria-pressed={index === selected}
+              className="h-16 w-20 shrink-0 overflow-hidden rounded-xl opacity-70 ring-offset-2 transition-opacity hover:opacity-100 aria-pressed:opacity-100 aria-pressed:ring-2 aria-pressed:ring-ink sm:h-20 sm:w-28"
             >
-              <img src={photo} alt="" className="w-full h-full object-cover" />
+              <img src={photo} alt="" className="h-full w-full object-cover" />
             </button>
           ))}
         </div>
@@ -45,6 +52,7 @@ const ItemDetails = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, setShowLogin } = useAppContext();
+  const { place } = usePlace();
   const { data, error, loading } = useFetch(`/api/items/${id}`);
 
   if (loading) return <Loading />;
@@ -56,67 +64,79 @@ const ItemDetails = () => {
   const openChat = () =>
     user ? navigate(`/chat/${item.owner._id}?item=${item._id}`) : setShowLogin(true);
 
+  const facts = [
+    ["Category", item.category],
+    ["Brand", item.brand],
+    ["Model", item.model],
+    ["Year", item.year],
+  ];
+
   return (
-    <div className="bg-gray-50 min-h-screen py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <button
-          onClick={goBack}
-          className="flex items-center gap-2 text-gray-500 hover:text-teal-600 mb-6 font-medium transition-colors"
-        >
-          <ArrowLeft className="w-5 h-5" /> Back
-        </button>
+    <div className="page pb-24 pt-6">
+      <button
+        onClick={goBack}
+        className="-ml-2 mb-4 flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm font-medium text-muted transition-colors hover:text-ink"
+      >
+        <ArrowLeft className="h-4 w-4" /> Back
+      </button>
 
-        <div className="bg-white rounded-3xl p-4 sm:p-6 md:p-8 shadow-sm border border-gray-100 grid grid-cols-1 lg:grid-cols-3 gap-10">
-          <div className="lg:col-span-2 space-y-8 min-w-0">
-            <Gallery key={item._id} item={item} />
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_24rem] lg:gap-14">
+        <div className="min-w-0">
+          <Gallery key={item._id} item={item} />
 
-            <div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4 leading-tight break-words">
-                {item.itemName}
-              </h1>
-              <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 border-b border-gray-100 pb-6">
-                <Rating average={item.ratingAverage} count={item.ratingCount} />
-                <span>
-                  {item.brand} • {item.model} • {item.year}
-                </span>
-                <span className="flex items-center gap-1">
-                  <MapPin className="w-4 h-4 text-gray-400" /> {item.locationName}
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-3">About this item</h2>
-              <p className="text-gray-600 leading-relaxed whitespace-pre-line break-words">{item.description}</p>
-            </div>
-
-            <div className="bg-slate-50 p-6 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-teal-100 rounded-full overflow-hidden flex items-center justify-center text-teal-700 font-bold text-xl">
-                  {item.owner?.image ? (
-                    <img src={item.owner.image} alt="" className="w-full h-full object-cover" />
-                  ) : (
-                    item.owner?.name?.charAt(0)
-                  )}
-                </div>
-                <h3 className="font-bold text-gray-900">Owned by {item.owner?.name}</h3>
-              </div>
-              {item.owner && item.owner._id !== user?._id && (
-                <button
-                  onClick={openChat}
-                  className="bg-white border-2 border-teal-100 text-teal-700 px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-teal-50 flex items-center gap-2"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  Message {item.owner.name}
-                </button>
-              )}
-            </div>
-
-            <ItemReviews itemId={item._id} />
+          <h1 className="mt-8 break-words text-3xl sm:text-[2.5rem] sm:leading-tight">{item.itemName}</h1>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+            <Rating average={item.ratingAverage} count={item.ratingCount} />
+            <span className="flex items-center gap-1.5">
+              <MapPin className="h-4 w-4" /> {item.locationName}
+              {place && ` · ${formatDistance(distanceKm(place, item))} from ${place.name}`}
+            </span>
           </div>
 
-          <BookingPanel item={item} />
+          <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-6 sm:grid-cols-4">
+            {facts.map(([label, value]) => (
+              <div key={label} className="min-w-0">
+                <dt className="text-sm text-muted">{label}</dt>
+                <dd className="mt-0.5 break-words font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <section className="mt-8">
+            <h2 className="text-xl">About this item</h2>
+            <p className="mt-3 max-w-prose whitespace-pre-line break-words leading-relaxed text-muted">
+              {item.description}
+            </p>
+          </section>
+
+          <div className="my-10 flex flex-col gap-4 rounded-2xl bg-canvas p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="flex min-w-0 items-center gap-4">
+              <Avatar user={item.owner} className="h-12 w-12 text-lg" />
+              <h3 className="min-w-0 break-words">Owned by {item.owner?.name}</h3>
+            </div>
+            {item.owner && item.owner._id !== user?._id && (
+              <button onClick={openChat} className="btn btn-secondary min-w-0">
+                <MessageCircle className="h-4 w-4 shrink-0" />
+                <span className="truncate">Message {item.owner.name}</span>
+              </button>
+            )}
+          </div>
+
+          <ItemReviews itemId={item._id} />
+
+          {/* On small screens the booking form is below, so its price and a way to it stay in view */}
+          <div className="sticky bottom-0 -mx-4 mt-8 flex items-center justify-between gap-4 border-t border-line bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:hidden">
+            <p className="tabular-nums">
+              <span className="text-lg font-semibold">{formatMoney(item.pricePerMonth)}</span>
+              <span className="text-sm text-muted"> / month</span>
+            </p>
+            <a href="#book" className="btn btn-primary px-7">
+              Choose dates
+            </a>
+          </div>
         </div>
+
+        <BookingPanel item={item} />
       </div>
     </div>
   );

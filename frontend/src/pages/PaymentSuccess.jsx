@@ -52,21 +52,21 @@ const PaymentSuccess = () => {
   const [title, text] = error ? ["We could not check your payment", error] : TEXT[state];
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center bg-gray-50 px-4">
-      <div className="bg-white p-8 rounded-3xl shadow-lg text-center max-w-md w-full border" aria-live="polite">
+    <div className="min-h-[70vh] flex items-center justify-center bg-canvas px-4 py-12">
+      <div className="card w-full max-w-md p-8 text-center shadow-card" aria-live="polite">
         <div className="flex justify-center mb-5 h-12">
           {failed ? (
-            <XCircle className="w-12 h-12 text-red-500" />
+            <XCircle className="h-12 w-12 text-red-600" />
           ) : state === "done" ? (
-            <CheckCircle className="w-12 h-12 text-green-600" />
+            <CheckCircle className="h-12 w-12 text-brand-600" />
           ) : (
-            <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin"></div>
+            <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-line border-t-brand-600"></div>
           )}
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">{title}</h1>
-        <p className="text-gray-500">{text}</p>
+        <h1 className="mb-2 text-2xl">{title}</h1>
+        <p className="text-muted">{text}</p>
         {error && (
-          <p className="text-gray-500 mt-2">
+          <p className="text-muted mt-2">
             If money was taken, your booking will still appear in My Bookings. You will not be charged twice.
           </p>
         )}
@@ -74,7 +74,7 @@ const PaymentSuccess = () => {
           <Link
             to="/my-bookings"
             replace
-            className="inline-block mt-6 bg-teal-600 text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-teal-700"
+            className="btn btn-primary mt-6"
           >
             My Bookings
           </Link>

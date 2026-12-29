@@ -1,17 +1,18 @@
 import { Link } from "react-router-dom";
 import { assets } from "../../assets/assets";
-import { useAppContext } from "../../context/useAppContext";
 
-const NavbarOwner = () => {
-  const { user } = useAppContext();
-  return (
-    <div className="flex items-center justify-between px-6 md:px-10 py-1 border-b">
-      <Link to="/">
-        <img src={assets.Logo} alt="Outlease home" className="h-16 w-auto" />
+const NavbarOwner = () => (
+  <header className="sticky top-0 z-[1500] border-b border-line bg-white">
+    <div className="flex h-[72px] items-center justify-between gap-4 px-4 lg:px-7">
+      <Link to="/" className="flex items-center gap-2">
+        <img src={assets.Logo} alt="" className="h-11 w-11 object-contain" />
+        <span className="text-xl font-semibold tracking-tight text-brand-700">Outlease</span>
       </Link>
-      <p>Welcome, {user.name}</p>
+      <Link to="/" className="btn btn-secondary btn-sm">
+        Back to renting
+      </Link>
     </div>
-  );
-};
+  </header>
+);
 
 export default NavbarOwner;

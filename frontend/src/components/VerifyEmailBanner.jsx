@@ -23,7 +23,7 @@ const VerifyEmailBanner = () => {
   };
 
   return (
-    <div className="bg-amber-50 border-b border-amber-200 text-amber-900 text-sm px-4 py-2 flex items-center justify-center gap-3">
+    <div className="flex items-center justify-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
       <span>Please verify your email address.</span>
       <button onClick={resend} disabled={sending} className="font-semibold underline disabled:opacity-50">
         {sending ? "Sending..." : "Send link"}

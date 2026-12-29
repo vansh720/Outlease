@@ -22,7 +22,7 @@ const EditItem = () => {
     backToItems();
   };
   return (
-    <div className="px-4 py-10 md:px-10">
+    <div className="max-w-5xl">
       <Title title="Edit Item" subTitle="Price changes apply to new bookings only." />
       <ItemForm key={id} item={data.item} submitLabel="Save Changes" onSave={save} />
     </div>

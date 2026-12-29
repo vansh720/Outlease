@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { toast } from "react-hot-toast";
 import { Link } from "react-router-dom";
-import AuthModal from "../components/AuthModal";
+import Dialog from "../components/Dialog";
 import Field from "../components/Field";
 import SubmitButton from "../components/SubmitButton";
 import { useAppContext } from "../context/useAppContext";
@@ -27,7 +27,7 @@ const Login = () => {
   };
 
   return (
-    <AuthModal title="Welcome Back" subtitle="Login to continue renting items" onClose={close}>
+    <Dialog title="Welcome Back" subtitle="Login to continue renting items" onClose={close}>
       <form onSubmit={handleLogin} className="space-y-4">
         <Field label="Email" type="email" name="email" autoComplete="email" placeholder="Enter your email" autoFocus />
         <Field
@@ -40,13 +40,13 @@ const Login = () => {
         <Link
           to="/forgot-password"
           onClick={close}
-          className="block text-right text-xs text-[#009688] font-semibold hover:underline"
+          className="block text-right text-sm text-link"
         >
           Forgot password?
         </Link>
         <SubmitButton busy={busy}>Login</SubmitButton>
       </form>
-      <p className="text-center text-xs text-gray-600 mt-5">
+      <p className="mt-6 text-center text-sm text-muted">
         Don’t have an account?{" "}
         <button
           type="button"
@@ -54,12 +54,12 @@ const Login = () => {
             close();
             setShowRegister(true);
           }}
-          className="text-[#009688] font-semibold hover:underline"
+          className="text-link"
         >
           Create one
         </button>
       </p>
-    </AuthModal>
+    </Dialog>
   );
 };
 

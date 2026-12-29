@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Avatar from "../components/Avatar";
 import Loading from "../components/Loading";
 import Notice from "../components/Notice";
 import { useFetch } from "../hooks/useFetch";
@@ -12,28 +13,22 @@ const Messages = () => {
   if (loading) return <Loading />;
   if (!data) return <Notice title={error} action="Try again" onAction={reload} />;
   return (
-    <div className="max-w-3xl mx-auto p-6 min-h-[70vh]">
-      <h1 className="text-2xl font-bold mb-6">Messages</h1>
+    <div className="mx-auto min-h-[70vh] max-w-3xl px-4 py-10 sm:py-14">
+      <h1 className="page-title mb-8">Messages</h1>
       {data.conversations.length === 0 ? (
         <Notice title="No messages yet" text="Open an item and message its owner to start a chat." />
       ) : (
-        <ul className="bg-white rounded-xl shadow border divide-y">
+        <ul className="card divide-y divide-line overflow-hidden">
           {data.conversations.map(({ user, itemName, lastMessage, createdAt }) => (
             <li key={user._id}>
-              <Link to={`/chat/${user._id}`} className="flex items-center gap-4 p-4 hover:bg-gray-50">
-                <div className="w-12 h-12 shrink-0 bg-teal-500 text-white flex items-center justify-center rounded-full overflow-hidden font-bold">
-                  {user.image ? (
-                    <img src={user.image} alt="" className="w-full h-full object-cover" />
-                  ) : (
-                    user.name[0]
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
+              <Link to={`/chat/${user._id}`} className="flex items-center gap-4 p-4 transition-colors hover:bg-canvas sm:px-6">
+                <Avatar user={user} className="h-12 w-12" />
+                <div className="min-w-0 flex-1">
                   <p className="font-semibold">{user.name}</p>
-                  {itemName && <p className="text-sm text-gray-500 truncate">{itemName}</p>}
-                  <p className="text-sm text-gray-700 truncate">{lastMessage}</p>
+                  {itemName && <p className="truncate text-sm text-muted">{itemName}</p>}
+                  <p className="mt-0.5 truncate text-sm">{lastMessage}</p>
                 </div>
-                <time className="text-xs text-gray-400 shrink-0">{formatMessageTime(createdAt)}</time>
+                <time className="shrink-0 self-start pt-1 text-xs text-muted">{formatMessageTime(createdAt)}</time>
               </Link>
             </li>
           ))}

@@ -12,7 +12,7 @@ const AddItem = () => {
     navigate("/owner/manage-items");
   };
   return (
-    <div className="px-4 py-10 md:px-10">
+    <div className="max-w-5xl">
       <Title title="Add New Item" subTitle="Fill in the details to list your item for rent." />
       <ItemForm submitLabel="List Your Item" onSave={save} />
     </div>

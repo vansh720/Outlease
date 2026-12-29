@@ -32,43 +32,43 @@ const ManageItems = () => {
   if (loading) return <Loading />;
   if (!data) return <Notice title={error} action="Try again" onAction={reload} />;
   return (
-    <div className="px-4 py-10 md:px-10">
+    <div className="max-w-5xl">
       <Title title="Manage Items" subTitle="Edit your items, hide them for a while, or remove them" />
       {data.items.length === 0 ? (
         <Notice title="No items yet" action="Add an item" onAction={() => navigate("/owner/add-items")} />
       ) : (
-        <ul className="max-w-3xl rounded-md border border-borderColor divide-y mt-6 text-sm text-gray-500">
+        <ul className="card mt-8 divide-y divide-line">
           {data.items.map((item) => (
-            <li key={item._id} className="p-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <img src={item.image} alt="" className="h-12 w-12 rounded-md object-cover" />
-              <div className="flex-1 min-w-[8rem]">
-                <Link to={`/item/${item._id}`} className="font-medium text-gray-800 hover:text-teal-600">
+            <li key={item._id} className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 sm:px-5">
+              <img src={item.image} alt="" className="h-16 w-20 rounded-xl bg-canvas object-cover" />
+              <div className="min-w-[9rem] flex-1">
+                <Link to={`/item/${item._id}`} className="font-semibold underline-offset-4 hover:underline">
                   {item.itemName}
                 </Link>
-                <p className="text-xs">
+                <p className="mt-0.5 text-sm text-muted">
                   {item.category} • {formatMoney(item.pricePerMonth)}/month
                 </p>
               </div>
               <span
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${item.isAvailable ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"}`}
+                className={`px-3 py-1 rounded-full text-xs font-semibold ${item.isAvailable ? "bg-brand-50 text-brand-700" : "bg-canvas text-muted"}`}
               >
                 {item.isAvailable ? "Listed" : "Hidden"}
               </span>
-              <div className="flex gap-3 font-semibold">
-                <Link to={`/owner/edit-item/${item._id}`} className="text-teal-600 hover:underline">
+              <div className="flex gap-2">
+                <Link to={`/owner/edit-item/${item._id}`} className="btn btn-secondary btn-sm">
                   Edit
                 </Link>
                 <button
                   disabled={busyId === item._id}
                   onClick={() => run("/api/owner/toggle-item", item._id)}
-                  className="text-gray-600 hover:underline disabled:opacity-50"
+                  className="btn btn-secondary btn-sm"
                 >
                   {item.isAvailable ? "Hide" : "List"}
                 </button>
                 <button
                   disabled={busyId === item._id}
                   onClick={() => deleteItem(item)}
-                  className="text-red-600 hover:underline disabled:opacity-50"
+                  className="btn btn-danger btn-sm"
                 >
                   Delete
                 </button>

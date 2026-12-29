@@ -5,7 +5,7 @@ import { CATEGORIES, LOCATIONS } from "../../utils/constants";
 import "../../utils/leaflet";
 import PhotoPicker from "./PhotoPicker";
 
-const inputStyle = "w-full px-3 py-2 mt-1 border rounded-md text-gray-900 bg-white";
+const inputStyle = "field mt-1.5 font-normal";
 const DEFAULT_CENTER = [30.7046, 76.7179];
 
 const MapClickHandler = ({ onPick }) => {
@@ -14,7 +14,7 @@ const MapClickHandler = ({ onPick }) => {
 };
 
 const Input = ({ label, ...props }) => (
-  <label className="block">
+  <label className="label">
     {label}
     <input required className={inputStyle} {...props} />
   </label>
@@ -22,7 +22,7 @@ const Input = ({ label, ...props }) => (
 
 // Keeps a saved value selectable even if it is no longer in the list
 const Select = ({ label, options, defaultValue = "", ...props }) => (
-  <label className="block">
+  <label className="label">
     {label}
     <select required className={inputStyle} defaultValue={defaultValue} {...props}>
       <option value="">Select</option>
@@ -72,10 +72,10 @@ const ItemForm = ({ item, submitLabel, onSave }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5 text-gray-500 text-sm my-6 max-w-xl">
+    <form onSubmit={handleSubmit} className="card mt-8 flex max-w-3xl flex-col gap-7 p-5 sm:p-8">
       <PhotoPicker photos={photos} onChange={setPhotos} />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Input label="Item Name" name="itemName" maxLength={100} defaultValue={item?.itemName} />
         <Input label="Brand" name="brand" maxLength={100} defaultValue={item?.brand} />
         <Input label="Model" name="model" maxLength={100} defaultValue={item?.model} />
@@ -102,11 +102,11 @@ const ItemForm = ({ item, submitLabel, onSave }) => {
       </div>
 
       <div>
-        <p className="mb-2">Click the map to set the item location</p>
+        <p className="label mb-2">Click the map to set the item location</p>
         <MapContainer
           center={position ?? DEFAULT_CENTER}
           zoom={13}
-          className="relative z-0"
+          className="relative z-0 rounded-xl border border-line"
           style={{ height: "300px", width: "100%" }}
         >
           <TileLayer
@@ -118,7 +118,7 @@ const ItemForm = ({ item, submitLabel, onSave }) => {
         </MapContainer>
       </div>
 
-      <label className="block">
+      <label className="label">
         Description
         <textarea
           name="description"
@@ -133,7 +133,7 @@ const ItemForm = ({ item, submitLabel, onSave }) => {
 
       <button
         disabled={busy}
-        className="px-6 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-md w-max disabled:opacity-60"
+        className="btn btn-primary h-12 self-start px-7"
       >
         {busy ? "Saving..." : submitLabel}
       </button>

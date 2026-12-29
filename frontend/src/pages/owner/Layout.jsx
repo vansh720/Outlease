@@ -27,12 +27,12 @@ const Layout = () => {
   };
 
   return (
-    <div className="flex flex-col">
+    <div className="min-h-screen bg-canvas">
       <NavbarOwner />
       {isOwner ? (
-        <div className="flex">
+        <div className="lg:flex">
           <Sidebar />
-          <div className="flex-1 min-w-0">
+          <div className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
             <Outlet />
           </div>
         </div>

@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
-import { assets } from '../assets/assets';
-import api from '../services/api';
+import { HandCoins, Mail, MapPin, PackageOpen, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import api from "../services/api";
+
+const iconStyle = "h-6 w-6 text-brand-600";
+const TOPICS = [
+  [<PackageOpen key="icon" className={iconStyle} />, "Renting Items", "Learn how to browse, book, and collect items safely."],
+  [<HandCoins key="icon" className={iconStyle} />, "Earning Money", "Set up your shop and start earning from your idle tools."],
+  [<ShieldCheck key="icon" className={iconStyle} />, "Safety & Trust", "Information on our insurance and community guidelines."],
+];
 
 const Support = () => {
-  const canvasRef = useRef(null);
-
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -13,50 +18,6 @@ const Support = () => {
   });
 
   const [sending, setSending] = useState(false);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    let animationFrameId;
-
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    const particles = [];
-    for (let i = 0; i < 15; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        radius: Math.random() * 100 + 50,
-        dx: (Math.random() - 0.5) * 0.5,
-        dy: (Math.random() - 0.5) * 0.5,
-      });
-    }
-
-    const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = 'rgba(20, 153, 145, 0.03)';
-
-      particles.forEach((p) => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fill();
-
-        p.x += p.dx;
-        p.y += p.dy;
-
-        if (p.x < -p.radius) p.x = canvas.width + p.radius;
-        if (p.x > canvas.width + p.radius) p.x = -p.radius;
-        if (p.y < -p.radius) p.y = canvas.height + p.radius;
-        if (p.y > canvas.height + p.radius) p.y = -p.radius;
-      });
-
-      animationFrameId = requestAnimationFrame(animate);
-    };
-
-    animate();
-    return () => cancelAnimationFrame(animationFrameId);
-  }, []);
 
   const handleChange = (e) => {
     setFormData({
@@ -81,93 +42,84 @@ const Support = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-white overflow-hidden font-sans">
-      {/* SAME Canvas */}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 z-0 pointer-events-none"
-      />
+    <div className="page py-14 sm:py-20">
+      <h1 className="text-4xl tracking-[-0.03em] sm:text-6xl">How can we help?</h1>
+      <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">
+        Find answers to common questions or reach out to our team of neighborhood rental experts.
+      </p>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-6 py-12 lg:py-24">
-      
-        <div className="flex flex-col items-center text-center mb-16">
-          <div className="flex items-center gap-2 mb-6">
-            <div className="w-12 h-12 rounded-lg flex items-center justify-center transform rotate-3 shadow-sm">
-              <img src={assets.Logo} alt="" />
-            </div>
-            <span className="text-2xl font-bold text-[#149991] tracking-tight">Outlease Support</span>
-          </div>
-          <h1 className="text-5xl lg:text-6xl font-black text-[#0c2423] leading-tight mb-4">
-            How can we <span className="text-[#149991]">help?</span>
-          </h1>
-          <p className="text-gray-500 text-lg max-w-2xl font-medium">
-            Find answers to common questions or reach out to our team of neighborhood rental experts.
+      <ul className="mt-12 grid gap-8 border-y border-line py-10 md:grid-cols-3">
+        {TOPICS.map(([icon, title, text]) => (
+          <li key={title}>
+            {icon}
+            <h2 className="mt-4 text-lg">{title}</h2>
+            <p className="mt-1.5 leading-relaxed text-muted">{text}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-16 grid gap-10 rounded-3xl bg-brand-900 p-6 text-white sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-14">
+        <div>
+          <h2 className="text-3xl sm:text-4xl">Still need help? Drop us a message.</h2>
+          <p className="mt-4 leading-relaxed text-brand-100">
+            Our average response time is under 2 hours during business hours.
           </p>
+          <ul className="mt-8 space-y-4">
+            <li className="flex items-center gap-3">
+              <Mail className="h-5 w-5 shrink-0 text-brand-300" />
+              <a href="mailto:narulavansh502@gmail.com" className="min-w-0 break-words hover:underline">
+                narulavansh502@gmail.com
+              </a>
+            </li>
+            <li className="flex items-center gap-3">
+              <MapPin className="h-5 w-5 shrink-0 text-brand-300" />
+              Sector 74, Phase 8B, 2nd floor mgtower
+            </li>
+          </ul>
         </div>
 
-        
-        <div className="grid md:grid-cols-3 gap-8 mb-16">
-          {[
-            { title: "Renting Items", icon: "📦", desc: "Learn how to browse, book, and collect items safely." },
-            { title: "Earning Money", icon: "💰", desc: "Set up your shop and start earning from your idle tools." },
-            { title: "Safety & Trust", icon: "🛡️", desc: "Information on our insurance and community guidelines." }
-          ].map((card, i) => (
-            <div key={i} className="group p-8 bg-white/80 backdrop-blur-sm border border-gray-100 rounded-[2rem] hover:shadow-2xl hover:shadow-teal-900/5 transition-all cursor-pointer">
-              <div className="text-4xl mb-4 group-hover:scale-110 transition-transform">{card.icon}</div>
-              <h3 className="text-xl font-bold text-[#0c2423] mb-2">{card.title}</h3>
-              <p className="text-gray-500 text-sm leading-relaxed">{card.desc}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="bg-[#0c2423] rounded-[3rem] p-8 lg:p-16 text-white grid lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <h2 className="text-4xl font-black mb-6">Still need help? <br /><span className="text-[#149991]">Drop us a message.</span></h2>
-            <p className="text-gray-300 mb-8 font-medium">Our average response time is under 2 hours during business hours.</p>
-            <div className="space-y-4">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">📧</div>
-                <span className="font-bold">narulavansh502@gmail.com</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">📍</div>
-                <span className="font-bold">Sector 74, Phase 8B, 2nd floor mgtower</span>
-              </div>
-            </div>
-          </div>
-
-    
-          <form onSubmit={handleSubmit} className="space-y-4 bg-white p-8 rounded-[2rem]">
-            <input 
+        <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-white p-5 text-ink sm:p-7">
+          <label className="label">
+            Your name
+            <input
               name="name"
               value={formData.name}
               onChange={handleChange}
-              type="text" 
-              placeholder="Your Name" required maxLength={80} aria-label="Your name"
-              className="w-full px-6 py-4 bg-gray-50 text-[#0c2423] rounded-2xl outline-none focus:ring-2 focus:ring-[#149991]"
+              autoComplete="name"
+              required
+              maxLength={80}
+              className="field mt-1.5 font-normal"
             />
-            <input 
+          </label>
+          <label className="label">
+            Email address
+            <input
               name="email"
+              type="email"
               value={formData.email}
               onChange={handleChange}
-              type="email" 
-              placeholder="Email Address" required aria-label="Email address"
-              className="w-full px-6 py-4 bg-gray-50 text-[#0c2423] rounded-2xl outline-none focus:ring-2 focus:ring-[#149991]"
+              autoComplete="email"
+              required
+              className="field mt-1.5 font-normal"
             />
-            <textarea 
+          </label>
+          <label className="label">
+            Message
+            <textarea
               name="message"
               value={formData.message}
               onChange={handleChange}
-              placeholder="Tell us what's happening..." required maxLength={5000} aria-label="Message"
-              rows="4"
-              className="w-full px-6 py-4 bg-gray-50 text-[#0c2423] rounded-2xl outline-none focus:ring-2 focus:ring-[#149991]"
-            ></textarea>
-            <button disabled={sending} className="w-full bg-[#149991] hover:bg-[#0e7a74] text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-teal-900/10 disabled:opacity-60">
-              {sending ? "Sending..." : "Send Message"}
-            </button>
-          </form>
-
-        </div>
+              placeholder="Tell us what's happening..."
+              required
+              maxLength={5000}
+              rows={4}
+              className="field mt-1.5 font-normal"
+            />
+          </label>
+          <button disabled={sending} className="btn btn-primary w-full">
+            {sending ? "Sending..." : "Send Message"}
+          </button>
+        </form>
       </div>
     </div>
   );

@@ -1,15 +1,14 @@
 import { Star } from "lucide-react";
 
-const Rating = ({ average, count }) =>
-  count > 0 ? (
-    <span className="flex items-center gap-1 text-sm text-amber-500 font-medium">
-      <Star className="w-4 h-4 fill-current" /> {average.toFixed(1)}
-      <span className="text-gray-400 font-normal">
-        ({count} {count === 1 ? "review" : "reviews"})
-      </span>
+const Rating = ({ average, count, compact = false }) => {
+  if (!count) return compact ? null : <span className="text-sm text-muted">No reviews yet</span>;
+  const reviews = `${count} ${count === 1 ? "review" : "reviews"}`;
+  return (
+    <span className="flex shrink-0 items-center gap-1 text-sm font-medium tabular-nums" title={reviews}>
+      <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" /> {average.toFixed(1)}
+      {!compact && <span className="font-normal text-muted">({reviews})</span>}
     </span>
-  ) : (
-    <span className="text-sm text-gray-400">No reviews yet</span>
   );
+};
 
 export default Rating;

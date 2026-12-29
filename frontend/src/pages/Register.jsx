@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { toast } from "react-hot-toast";
-import AuthModal from "../components/AuthModal";
+import Dialog from "../components/Dialog";
 import Field from "../components/Field";
 import SubmitButton from "../components/SubmitButton";
 import { useAppContext } from "../context/useAppContext";
@@ -27,7 +27,7 @@ const Register = () => {
   };
 
   return (
-    <AuthModal title="Create Account" subtitle="Start renting items easily" onClose={close}>
+    <Dialog title="Create Account" subtitle="Start renting items easily" onClose={close}>
       <form onSubmit={handleRegister} className="space-y-4">
         <Field label="Full Name" name="name" autoComplete="name" maxLength={80} placeholder="Enter your name" autoFocus />
         <Field label="Email" type="email" name="email" autoComplete="email" placeholder="Enter your email" />
@@ -41,7 +41,7 @@ const Register = () => {
         />
         <SubmitButton busy={busy}>Create Account</SubmitButton>
       </form>
-      <p className="text-center text-xs text-gray-600 mt-5">
+      <p className="mt-6 text-center text-sm text-muted">
         Already have an account?{" "}
         <button
           type="button"
@@ -49,12 +49,12 @@ const Register = () => {
             close();
             setShowLogin(true);
           }}
-          className="text-[#009688] font-semibold hover:underline"
+          className="text-link"
         >
           Login
         </button>
       </p>
-    </AuthModal>
+    </Dialog>
   );
 };
 

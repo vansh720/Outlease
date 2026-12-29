@@ -5,10 +5,12 @@ import Footer from "./components/Footer";
 import Loading from "./components/Loading";
 import Navbar from "./components/Navbar";
 import Notice from "./components/Notice";
+import PlaceDialog from "./components/PlaceDialog";
 import RequireLogin from "./components/RequireLogin";
 import ScrollToTop from "./components/ScrollToTop";
 import VerifyEmailBanner from "./components/VerifyEmailBanner";
 import { useAppContext } from "./context/useAppContext";
+import { usePlace } from "./context/usePlace";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -48,12 +50,14 @@ const NotFound = () => {
 
 const App = () => {
   const { showLogin, showRegister } = useAppContext();
+  const { showPlaces } = usePlace();
   const isOwnerPath = useLocation().pathname.startsWith("/owner");
 
   return (
     <>
-      <Toaster containerStyle={{ zIndex: 3000 }} />
+      <Toaster containerStyle={{ zIndex: 3000 }} toastOptions={{ className: "!rounded-xl !text-sm !font-medium !text-ink !shadow-pop" }} />
       <ScrollToTop />
+      {showPlaces && <PlaceDialog />}
       {showLogin && <Login />}
       {showRegister && <Register />}
       {!isOwnerPath && <Navbar />}
@@ -90,7 +94,7 @@ const App = () => {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
-      <Footer />
+      {!isOwnerPath && <Footer />}
     </>
   );
 };
