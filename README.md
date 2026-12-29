@@ -68,4 +68,4 @@ If Stripe refuses a refund, an alert goes to `EMAIL_USER` and the refund must be
 3. Deploy the backend and the frontend together: the API changed for both.
 4. Once, for data from before this version: `npm run migrate`, then `npm run migrate -- --apply`.
 
-Host the backend somewhere that keeps a process running, such as Render or Railway. On Vercel, chat, live updates and the job that refunds unanswered requests do not work reliably.
+Host the backend somewhere that keeps a process running, such as Render or Railway. Render's free plan blocks the ports Gmail needs, so set `BREVO_API_KEY` there or no email will be sent. On Vercel, chat, live updates and the job that refunds unanswered requests do not work reliably.

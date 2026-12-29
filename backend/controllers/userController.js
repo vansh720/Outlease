@@ -18,13 +18,17 @@ const newToken = () => {
 // New accounts store a lower-case email; older ones may have been saved with capitals
 const byEmail = (email) => ({ email: { $in: [email, email.toLowerCase()] } });
 
-const sendVerificationEmail = async (user) => {
+const newVerifyToken = async (user) => {
   const { token, hash } = newToken();
   await User.updateOne(
     { _id: user._id },
     { verifyTokenHash: hash, verifyTokenExpires: new Date(Date.now() + 24 * HOUR_MS) },
   );
-  return sendEmail({
+  return token;
+};
+
+const sendVerificationEmail = (user, token) =>
+  sendEmail({
     to: user.email,
     subject: "Verify your email",
     heading: "Verify Your Email",
@@ -32,7 +36,6 @@ const sendVerificationEmail = async (user) => {
     intro: "Please confirm that this is your email address. The link works for 24 hours.",
     button: { path: `/verify-email?token=${token}`, label: "Verify Email" },
   });
-};
 
 export const registerUser = async (req, res) => {
   const name = asString(req.body?.name, "Name", { max: 80 });
@@ -45,7 +48,7 @@ export const registerUser = async (req, res) => {
     email: email.toLowerCase(),
     password: await bcrypt.hash(password, 10),
   });
-  await sendVerificationEmail(user);
+  sendVerificationEmail(user, await newVerifyToken(user));
   res.status(201).json({ success: true, token: signToken(user._id) });
 };
 
@@ -75,7 +78,7 @@ export const updateUserImage = async (req, res) => {
 
 export const resendVerification = async (req, res) => {
   if (req.user.emailVerified) throw new AppError(400, "Your email is already verified");
-  if (!(await sendVerificationEmail(req.user))) {
+  if (!(await sendVerificationEmail(req.user, await newVerifyToken(req.user)))) {
     throw new AppError(502, "The email could not be sent. Please try again later");
   }
   res.json({ success: true, message: "Verification email sent" });

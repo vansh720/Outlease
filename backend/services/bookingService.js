@@ -60,7 +60,7 @@ const emailParty = async (booking, party, { rows = [], ...content }) => {
     Item.findById(booking.item).select("itemName"),
   ]);
   if (!person) return;
-  await sendEmail({
+  sendEmail({
     to: person.email,
     greeting: person.name,
     rows: [
@@ -110,7 +110,7 @@ const issueRefund = async (booking, amount) => {
     }
   }
   if (refundStatus !== "succeeded") {
-    await sendEmail({
+    sendEmail({
       to: process.env.EMAIL_USER,
       subject: "Action needed: refund a booking by hand",
       heading: "Refund needed",

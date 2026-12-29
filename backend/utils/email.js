@@ -1,4 +1,4 @@
-import transporter from "../configs/mailer.js";
+import mailer from "../configs/mailer.js";
 import { frontendUrl } from "../configs/env.js";
 
 export const escapeHtml = (value) =>
@@ -52,10 +52,11 @@ const layout = ({ heading, greeting, intro, rows = [], total, button, note }) =>
 </div>`;
 
 // Never throws: a mail outage must not undo a paid booking. Returns whether it was sent.
+// Callers only wait for it when the answer to the user depends on it.
 export const sendEmail = async ({ to, subject, replyTo, ...content }) => {
   try {
-    await transporter.sendMail({
-      from: `"Outlease" <${process.env.EMAIL_USER}>`,
+    await mailer.sendMail({
+      from: { name: "Outlease", address: process.env.EMAIL_USER },
       to,
       replyTo,
       subject,

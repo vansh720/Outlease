@@ -6,6 +6,7 @@ import {
   api, auth, baseUrl, fake, Item, makeItem, makeOwner, makeUser, Message, paidBooking, signToken, User,
   useTestServer,
 } from "./helpers.js";
+import mailer, { sendWithBrevo } from "../configs/mailer.js";
 
 useTestServer();
 
@@ -85,6 +86,33 @@ describe("accounts", () => {
     } finally {
       process.env.LOGIN_RATE_LIMIT = "100000";
     }
+  });
+});
+
+describe("mail", () => {
+  it("does not make people wait for a slow mail server", async (t) => {
+    t.mock.method(mailer, "sendMail", () => new Promise(() => {})); // never answers
+    const body = { name: "Asha", email: "asha@test.com", password: "password1" };
+    const request = api().post("/api/user/register").send(body).timeout(5000);
+    assert.equal((await request).status, 201);
+  });
+
+  it("sends through Brevo and reports a refusal", async (t) => {
+    const mail = {
+      from: { name: "Outlease", address: "us@test.com" }, to: "you@test.com", subject: "Hi", html: "<p>Hi</p>",
+    };
+    const post = t.mock.method(globalThis, "fetch", async () => new Response("{}", { status: 201 }));
+    await sendWithBrevo(mail);
+    const [url, { body }] = post.mock.calls[0].arguments;
+    assert.equal(url, "https://api.brevo.com/v3/smtp/email");
+    assert.deepEqual(JSON.parse(body), {
+      sender: { name: "Outlease", email: "us@test.com" },
+      to: [{ email: "you@test.com" }],
+      subject: "Hi",
+      htmlContent: "<p>Hi</p>",
+    });
+    post.mock.mockImplementation(async () => new Response("bad key", { status: 401 }));
+    await assert.rejects(sendWithBrevo(mail), /401: bad key/);
   });
 });
 
