@@ -1,17 +1,28 @@
-import express from 'express'
-import { protect } from '../middleware/auth.js'
-import { addItem, changeRoleToOwner, deleteItem, getDashboardData, getOwnerItems, toggleItemAvailability, updateUserImage } from '../controllers/ownerController.js'
-import upload from '../middleware/multer.js'
+import express from "express";
+import {
+  addItem,
+  changeRoleToOwner,
+  deleteItem,
+  getDashboardData,
+  getOwnerItems,
+  toggleItemAvailability,
+  updateItem,
+} from "../controllers/ownerController.js";
+import { protect, requireOwner, requireVerifiedEmail } from "../middleware/auth.js";
+import upload, { checkImages } from "../middleware/multer.js";
 
-const ownerRouter = express.Router()
+const ownerRouter = express.Router();
 
-ownerRouter.post('/change-role',protect , changeRoleToOwner)
-ownerRouter.post('/add-item', upload.single("image") ,protect, addItem)
-ownerRouter.get('/items',protect , getOwnerItems)
-ownerRouter.post('/toggle-item',protect , toggleItemAvailability)
-ownerRouter.post('/delete-item',protect , deleteItem)
-ownerRouter.get('/dashboard',protect,getDashboardData)
-ownerRouter.post('/update-image',upload.single("image"),protect,updateUserImage)
+// Login is checked before any upload is read
+ownerRouter.use(protect);
+ownerRouter.post("/change-role", requireVerifiedEmail, changeRoleToOwner);
 
+ownerRouter.use(requireOwner);
+ownerRouter.post("/add-item", upload.array("images", 5), checkImages, addItem);
+ownerRouter.put("/items/:id", upload.array("images", 5), checkImages, updateItem);
+ownerRouter.get("/items", getOwnerItems);
+ownerRouter.post("/toggle-item", toggleItemAvailability);
+ownerRouter.post("/delete-item", deleteItem);
+ownerRouter.get("/dashboard", getDashboardData);
 
-export default ownerRouter
+export default ownerRouter;

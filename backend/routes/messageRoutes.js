@@ -1,9 +1,11 @@
 import express from "express";
-import { getMessages,getConversations } from "../controllers/MessageController.js";
+import { getConversations, getMessages } from "../controllers/messageController.js";
+import { protect } from "../middleware/auth.js";
 
-const router = express.Router();
-router.get("/conversations/:ownerId", getConversations);
-router.get("/:userId/:otherUserId", getMessages);        
+const messageRouter = express.Router();
 
+messageRouter.use(protect);
+messageRouter.get("/conversations", getConversations);
+messageRouter.get("/:otherUserId", getMessages);
 
-export default router;
+export default messageRouter;

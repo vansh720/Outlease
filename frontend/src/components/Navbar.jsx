@@ -1,184 +1,143 @@
-import React from "react";
-import {
-  Menu,
-  X,
-  Search,
-  PlusCircle,
-  ShoppingBag,
-  RefreshCcw,
-  Contact,
-  MessageCircle,
-} from "lucide-react";
+import { Heart, Menu, MessageCircle, PlusCircle, Search, ShoppingBag, X } from "lucide-react";
 import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { assets } from "../assets/assets";
-import { useNavigate } from "react-router-dom";
-import { useAppContext } from "../context/AppContext";
-import toast, { Toaster } from "react-hot-toast";
+import { useAppContext } from "../context/useAppContext";
 
-const Navbar = ({ searchQuery, setSearchQuery, onSearchClick }) => {
-  const { setShowLogin, user, logout, isOwner, axios, setIsOwner } =
-    useAppContext();
+const SearchBox = ({ onDone }) => {
+  const navigate = useNavigate();
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const text = new FormData(event.currentTarget).get("search").trim();
+    navigate(text ? `/all-items?search=${encodeURIComponent(text)}` : "/all-items");
+    onDone?.();
+  };
+
+  return (
+    <form onSubmit={handleSubmit} role="search" className="relative w-full">
+      <input
+        type="search"
+        name="search"
+        aria-label="Search items"
+        placeholder="Search for appliances, cameras, tools..."
+        className="w-full pl-10 pr-4 py-2.5 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+      />
+      <button type="submit" aria-label="Search" className="absolute left-3 top-3 text-gray-400">
+        <Search className="w-5 h-5" />
+      </button>
+    </form>
+  );
+};
+
+const Navbar = () => {
+  const { setShowLogin, user, logout, isOwner } = useAppContext();
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const closeMenu = () => setIsMobileMenuOpen(false);
 
-  const changeRole = async () => {
-    try {
-      const { data } = await axios.post("/api/owner/change-role");
-      if (data.success) {
-        setIsOwner(true);
-        toast.success(data.message);
-      } else {
-        toast.error(data.message);
-      }
-    } catch (error) {
-      toast.error(error.message);
+  const links = [
+    ...(user
+      ? [
+          ["/my-bookings", "Bookings"],
+          ["/messages", "Messages"],
+          ["/profile", "Profile"],
+        ]
+      : []),
+    ["/support", "Support"],
+  ];
+  const linkStyle = ({ isActive }) =>
+    `font-medium transition-colors hover:text-teal-600 ${isActive ? "text-teal-600" : "text-gray-600"}`;
+  const handleAuth = () => {
+    closeMenu();
+    if (user) {
+      logout();
+      navigate("/");
+    } else {
+      setShowLogin(true);
     }
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm">
+    <nav className="sticky top-0 z-[1500] bg-white border-b border-gray-100 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <div className="flex items-center gap-2 cursor-pointer">
-            <img
-              src={assets.Logo}
-              alt="Outlease Logo"
-              className="h-13 w-auto object-contain"
-              onClick={() => navigate("/")}
-            />
-            <h1
-              className="font-bold text-xl text-teal-500 font-sans"
-              onClick={() => navigate("/")}
-            >
-              Outlease
-            </h1>
+          <Link to="/" className="flex items-center gap-2 shrink-0">
+            <img src={assets.Logo} alt="" className="h-12 w-auto object-contain" />
+            <span className="font-bold text-xl text-teal-500 font-sans">Outlease</span>
+          </Link>
+
+          <div className="hidden lg:flex flex-1 max-w-xl mx-8">
+            <SearchBox />
           </div>
 
-          {/* Desktop Search */}
-          <div className="hidden md:flex flex-1 max-w-xl mx-8">
-            <div className="relative w-full">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") onSearchClick(); // 🔥 ENTER support
-                }}
-                placeholder="Search for appliances, cameras, tools..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
-              />
-              <Search
-                className="absolute left-3 top-3 w-5 h-5 text-gray-400"
-                onClick={onSearchClick}
-              />
-            </div>
-          </div>
-
-          {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-6">
-            <button
-              className="flex items-center gap-2 bg-teal-50 text-teal-700 px-4 py-2 rounded-full font-semibold hover:bg-teal-100 transition-colors"
-              onClick={() => (isOwner ? navigate("/owner") : changeRole())}
+          <div className="hidden lg:flex items-center gap-5">
+            <Link
+              to={isOwner ? "/owner" : "/owner/add-items"}
+              className="flex items-center gap-2 bg-teal-50 text-teal-700 px-4 py-2 rounded-full font-semibold hover:bg-teal-100 transition-colors whitespace-nowrap"
             >
               <PlusCircle className="w-5 h-5" />
               {isOwner ? "Dashboard" : "List an Item"}
-            </button>
-            <button
-              className="flex items-center gap-2 bg-teal-50 text-teal-700 px-4 py-2 rounded-full font-semibold hover:bg-teal-100 transition-colors"
-              onClick={() => navigate("/support")}
-            >
-              <Contact className="w-5 h-5" />
-              Support
-            </button>
+            </Link>
+            {links.map(([to, label]) => (
+              <NavLink key={to} to={to} className={linkStyle}>
+                {label}
+              </NavLink>
+            ))}
             {user && (
-              <button
-                className="text-gray-600 hover:text-teal-600 relative"
-                onClick={() => navigate("/my-bookings")}
-              >
-                My Bookings
-              </button>
+              <Link to="/wishlist" aria-label="Wishlist" className="text-gray-600 hover:text-red-500">
+                <Heart className="w-5 h-5" />
+              </Link>
             )}
-            {user && isOwner && (
-  <button onClick={() => navigate("/messages")}>
-    Messages
-  </button>
-)}
             <button
               className="text-gray-600 hover:text-teal-600 font-medium transition-colors"
-              onClick={() => {
-                user ? logout() : setShowLogin(true);
-              }}
+              onClick={handleAuth}
             >
               {user ? "Logout" : "Login"}
             </button>
           </div>
 
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center gap-4">
-            <button className="text-gray-600">
-              <MessageCircle
-                className="w-6 h-6"
-                onClick={() => navigate("/messages")}
-              />
-            </button>
-            <button className="text-gray-600">
-              <ShoppingBag
-                className="w-6 h-6"
-                onClick={() => navigate("/my-bookings")}
-              />
-            </button>
+          <div className="lg:hidden flex items-center gap-4 text-gray-600">
+            <Link to="/messages" aria-label="Messages">
+              <MessageCircle className="w-6 h-6" />
+            </Link>
+            <Link to="/my-bookings" aria-label="My bookings">
+              <ShoppingBag className="w-6 h-6" />
+            </Link>
             <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-gray-600 hover:text-gray-900 focus:outline-none"
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
+              aria-expanded={isMobileMenuOpen}
+              aria-label="Menu"
             >
-              {isMobileMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
+              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-gray-100 px-4 pt-2 pb-4 space-y-4 shadow-lg absolute w-full">
-          <div className="relative w-full mt-2">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") onSearchClick(); // 🔥 ENTER support
-              }}
-              placeholder="Search for appliances, cameras, tools..."
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
-            />
-            <Search
-              className="absolute left-3 top-2.5 w-5 h-5 text-gray-400"
-              onClick={onSearchClick}
-            />
-          </div>
-          <button
+        <div className="lg:hidden bg-white border-t border-gray-100 px-4 py-4 flex flex-col items-center gap-4 shadow-lg absolute w-full">
+          <SearchBox onDone={closeMenu} />
+          <Link
+            to={isOwner ? "/owner" : "/owner/add-items"}
+            onClick={closeMenu}
             className="w-full flex items-center justify-center gap-2 bg-teal-600 text-white px-4 py-2 rounded-lg font-semibold"
-            onClick={() => navigate("/owner/add-items")}
           >
             <PlusCircle className="w-5 h-5" />
-            List an Item
+            {isOwner ? "Dashboard" : "List an Item"}
+          </Link>
+          {[...links, ...(user ? [["/wishlist", "Wishlist"]] : [])].map(([to, label]) => (
+            <NavLink key={to} to={to} onClick={closeMenu} className={linkStyle}>
+              {label}
+            </NavLink>
+          ))}
+          <button className="text-gray-600 font-medium hover:text-teal-600" onClick={handleAuth}>
+            {user ? "Logout" : "Login"}
           </button>
-          <button
-              className="w-full text-center text-gray-600 font-medium hover:text-teal-600 transition-colors"
-              onClick={() => {
-                user ? logout() : setShowLogin(true);
-              }}
-            >
-              {user ? "Logout" : "Login"}
-            </button>
         </div>
       )}
     </nav>
   );
 };
+
 export default Navbar;

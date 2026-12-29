@@ -1,139 +1,109 @@
-import { useContext, createContext, useState, useEffect } from "react";
-import axios from "axios";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
-
-axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
-
-export const AppContext = createContext();
+import api, { AUTH_EXPIRED } from "../services/api";
+import { socket } from "../services/Socket";
+import { AppContext } from "./useAppContext";
 
 export const AppProvider = ({ children }) => {
-
-  const navigate = useNavigate();
-  const currency = import.meta.env.VITE_CURRENCY;
-
-  const [token, setToken] = useState(null);
+  const [token, setToken] = useState(() => localStorage.getItem("token"));
   const [user, setUser] = useState(null);
-  const [isOwner, setIsOwner] = useState(false);
-  const[showLogin,setShowLogin]=useState(false); 
-  const[showRegister,setShowRegister]=useState(false)
+  const [userFailed, setUserFailed] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [showRegister, setShowRegister] = useState(false);
 
-  const [items, setItems] = useState([]);
-  const [bookings, setBookings] = useState([]);
+  const login = useCallback((newToken) => {
+    localStorage.setItem("token", newToken);
+    setUserFailed(false);
+    setToken(newToken);
+  }, []);
 
-  const [pickupDate, setPickupDate] = useState('');
-  const [returnDate, setReturnDate] = useState('');
-
-  // 🔥 Fetch user
-  const fetchUser = async () => {
-    try {
-      const { data } = await axios.get('/api/user/data');
-      if (data.success) {
-        setUser(data.user);
-        setIsOwner(data.user.role === 'owner');
-      }
-    } catch (error) {
-      toast.error(error.message);
-    }
-  };
-
-  // 🔥 Fetch items
-  const fetchItems = async () => {
-    try {
-      const { data } = await axios.get('/api/user/items');
-      if (data.success) setItems(data.items);
-    } catch (error) {
-      toast.error(error.message);
-    }
-  };
-
-  // 🔥 Fetch bookings (USER)
-  const fetchBookings = async () => {
-    try {
-      const { data } = await axios.get('/api/booking/user');
-      if (data.success) setBookings(data.bookings);
-    } catch (error) {
-      toast.error(error.message);
-    }
-  };
-
-  // 🔥 Create booking
-  const createBooking = async (bookingData) => {
-    try {
-      const { data } = await axios.post('/api/booking/create', bookingData);
-
-      if (data.success) {
-        toast.success("Booking Confirmed 🚀");
-        fetchBookings(); // refresh dashboard
-        navigate('/my-bookings');
-      } else {
-        toast.error(data.message);
-      }
-
-    } catch (error) {
-      toast.error(error.message);
-    }
-  };
-
-  // Logout
-  const logout = () => {
-    localStorage.removeItem('token');
+  const clearSession = useCallback(() => {
+    localStorage.removeItem("token");
     setToken(null);
     setUser(null);
-    setIsOwner(false);
-    axios.defaults.headers.common['Authorization'] = '';
-    toast.success('Logged out');
-  };
+  }, []);
 
-  // Init
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) setToken(token);
-    fetchItems();
+  const logout = useCallback(() => {
+    clearSession();
+    toast.success("Logged out");
+  }, [clearSession]);
+
+  const fetchUser = useCallback(async () => {
+    try {
+      const { data } = await api.get("/api/user/data");
+      setUser(data.user);
+    } catch (error) {
+      setUserFailed(true);
+      // An expired login has its own message below
+      if (error.response?.status !== 401) toast.error(error.message);
+    }
   }, []);
 
   useEffect(() => {
-    if (token) {
-      axios.defaults.headers.common['Authorization'] = token;
-      fetchUser();
-      fetchBookings();
-    }
-  }, [token]);
+    if (!token) return;
+    const start = async () => {
+      await fetchUser();
+    };
+    start();
+    socket.connect();
+    return () => socket.disconnect();
+  }, [token, fetchUser]);
 
-  const value = {
-    navigate,
-    currency,
-    axios,
-    user,
-    setUser,
-    token,
-    setToken,
-    isOwner,
-    setIsOwner,
-    items,
-    setItems,
-    bookings,
-    setBookings,
-    pickupDate,
-    setPickupDate,
-    returnDate,
-    setReturnDate,
-    showLogin,
-    setShowLogin,
-    showRegister,
-    setShowRegister,
-    fetchItems,
-    fetchBookings,
-    createBooking,
-    logout,
-    fetchUser,
-  };
+  useEffect(() => {
+    const onExpired = () => {
+      clearSession();
+      toast.error("Please log in again");
+    };
+    window.addEventListener(AUTH_EXPIRED, onExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED, onExpired);
+  }, [clearSession]);
 
-  return (
-    <AppContext.Provider value={value}>
-      {children}
-    </AppContext.Provider>
+  const toggleWishlist = useCallback(
+    async (itemId) => {
+      if (!user) {
+        setShowLogin(true);
+        return;
+      }
+      const saved = user.wishlist.includes(itemId);
+      const apply = (add) =>
+        setUser(
+          (current) =>
+            current && {
+              ...current,
+              wishlist: add
+                ? [...new Set([...current.wishlist, itemId])]
+                : current.wishlist.filter((id) => id !== itemId),
+            },
+        );
+      apply(!saved);
+      try {
+        await (saved ? api.delete : api.put)(`/api/user/wishlist/${itemId}`);
+      } catch (error) {
+        apply(saved);
+        toast.error(error.message);
+      }
+    },
+    [user],
   );
-};
 
-export const useAppContext = () => useContext(AppContext);
+  const value = useMemo(
+    () => ({
+      user,
+      isOwner: user?.role === "owner",
+      // True until we know who a stored login belongs to, so pages can wait instead of redirecting
+      authLoading: Boolean(token) && !user && !userFailed,
+      login,
+      logout,
+      clearSession,
+      fetchUser,
+      toggleWishlist,
+      showLogin,
+      setShowLogin,
+      showRegister,
+      setShowRegister,
+    }),
+    [user, token, userFailed, login, logout, clearSession, fetchUser, toggleWishlist, showLogin, showRegister],
+  );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+};

@@ -1,34 +1,11 @@
-import express from 'express';
-import Item from '../models/Item.js'; 
+import express from "express";
+import { getItem, getItemReviews, listItems, nearbyItems } from "../controllers/itemController.js";
 
-const router = express.Router();
+const itemRouter = express.Router();
 
-router.get('/nearby', async (req, res) => {
-  try {
-    const { lng, lat } = req.query;
+itemRouter.get("/", listItems);
+itemRouter.get("/nearby", nearbyItems);
+itemRouter.get("/:id", getItem);
+itemRouter.get("/:id/reviews", getItemReviews);
 
-    const nearbyItems = await Item.find({
-      owner: { $ne: null },       
-      isAvailable: true,         
-      isDeleted: { $ne: true },   
-
-      location: {
-        $near: {
-          $geometry: {
-            type: "Point",
-            coordinates: [parseFloat(lng), parseFloat(lat)]
-          },
-          $maxDistance: 10000
-        }
-      }
-    });
-
-    res.json(nearbyItems);
-
-  } catch (error) {
-    console.log(error.message);
-    res.status(500).json({ error: "Server Error" });
-  }
-});
-
-export default router;
+export default itemRouter;

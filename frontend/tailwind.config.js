@@ -5,7 +5,9 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: { borderColor: '#e5e7eb' },
+    },
   },
   plugins: [],
 }

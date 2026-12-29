@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import axios from 'axios';
+import { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 import { assets } from '../assets/assets';
+import api from '../services/api';
 
 const Support = () => {
   const canvasRef = useRef(null);
@@ -11,7 +12,7 @@ const Support = () => {
     message: ""
   });
 
-  const BASE_URL = import.meta.env.VITE_BASE_URL;
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -67,22 +68,15 @@ const Support = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    setSending(true);
     try {
-      const res = await axios.post(
-        `${BASE_URL}/api/support`,
-        formData
-      );
-
-      if (res.data.success) {
-        alert("Message sent successfully ✅");
-        setFormData({ name: "", email: "", message: "" });
-      } else {
-        alert("Failed ❌");
-      }
-
+      const { data } = await api.post("/api/support", formData);
+      toast.success(data.message);
+      setFormData({ name: "", email: "", message: "" });
     } catch (error) {
-      console.log(error.message);
-      alert("Error ❌");
+      toast.error(error.message);
+    } finally {
+      setSending(false);
     }
   };
 
@@ -149,7 +143,7 @@ const Support = () => {
               value={formData.name}
               onChange={handleChange}
               type="text" 
-              placeholder="Your Name" 
+              placeholder="Your Name" required maxLength={80} aria-label="Your name"
               className="w-full px-6 py-4 bg-gray-50 text-[#0c2423] rounded-2xl outline-none focus:ring-2 focus:ring-[#149991]"
             />
             <input 
@@ -157,19 +151,19 @@ const Support = () => {
               value={formData.email}
               onChange={handleChange}
               type="email" 
-              placeholder="Email Address" 
+              placeholder="Email Address" required aria-label="Email address"
               className="w-full px-6 py-4 bg-gray-50 text-[#0c2423] rounded-2xl outline-none focus:ring-2 focus:ring-[#149991]"
             />
             <textarea 
               name="message"
               value={formData.message}
               onChange={handleChange}
-              placeholder="Tell us what's happening..." 
+              placeholder="Tell us what's happening..." required maxLength={5000} aria-label="Message"
               rows="4"
               className="w-full px-6 py-4 bg-gray-50 text-[#0c2423] rounded-2xl outline-none focus:ring-2 focus:ring-[#149991]"
             ></textarea>
-            <button className="w-full bg-[#149991] hover:bg-[#0e7a74] text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-teal-900/10">
-              Send Message
+            <button disabled={sending} className="w-full bg-[#149991] hover:bg-[#0e7a74] text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-teal-900/10 disabled:opacity-60">
+              {sending ? "Sending..." : "Send Message"}
             </button>
           </form>
 

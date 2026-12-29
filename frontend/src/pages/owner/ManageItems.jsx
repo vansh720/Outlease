@@ -1,102 +1,84 @@
-import React, { useEffect, useState } from 'react'
-import { assets, dummyCarData } from '../../assets/assets'
-import Title from '../../components/owner/Title'
-import { useAppContext } from '../../context/AppContext'
-import toast from 'react-hot-toast'
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { Link, useNavigate } from "react-router-dom";
+import Loading from "../../components/Loading";
+import Notice from "../../components/Notice";
+import Title from "../../components/owner/Title";
+import { useFetch } from "../../hooks/useFetch";
+import api from "../../services/api";
+import { formatMoney } from "../../utils/format";
 
 const ManageItems = () => {
+  const navigate = useNavigate();
+  const { data, error, loading, reload } = useFetch("/api/owner/items");
+  const [busyId, setBusyId] = useState(null);
 
-  const {isOwner,axios,currency} =useAppContext()
-
-  const [items,setItems]=useState([])
-  const fetchOwnerItems=async()=>{
+  const run = async (url, itemId) => {
+    setBusyId(itemId);
     try {
-      const {data}=await axios.get('/api/owner/items')
-      if(data.success){
-        setItems(data.items)
-      }else{
-        toast.error(data.message)
-      }
-    } catch (error) {
-      toast.error(error.message)
+      const response = await api.post(url, { itemId });
+      toast.success(response.data.message);
+    } catch (requestError) {
+      toast.error(requestError.message);
+    } finally {
+      setBusyId(null);
+      reload();
     }
-  }
+  };
+  const deleteItem = (item) => {
+    if (window.confirm(`Delete "${item.itemName}"?`)) run("/api/owner/delete-item", item._id);
+  };
 
-  const toggleAvailability=async(itemId)=>{
-    try {
-      const {data}=await axios.post('/api/owner/toggle-item',{itemId})
-      if(data.success){
-        toast.success(data.message)
-        fetchOwnerItems()
-      }else{
-        toast.error(data.message)
-      }
-    } catch (error) {
-      toast.error(error.message)
-    }
-  }
-  
-  const deleteItem=async(itemId)=>{
-    try {
-      const confirm = window.confirm("Are you sure you want to delete this item?")
-      if(!confirm) return null
-      const {data}=await axios.post('/api/owner/delete-item',{itemId})
-      if(data.success){
-        toast.success(data.message)
-        fetchOwnerItems()
-      }else{
-        toast.error(data.message)
-      }
-    } catch (error) {
-      toast.error(error.message)
-    }
-  }
-
-  useEffect(()=>{
-    isOwner&& fetchOwnerItems()
-  },[isOwner])
+  if (loading) return <Loading />;
+  if (!data) return <Notice title={error} action="Try again" onAction={reload} />;
   return (
-    <div className='px-4 pt-10 md:px-10 w-full'>
-      <Title title="Manage Items" subTitle="View all listed items, update their details, or remove them from the booking platform"/>
-      <div className='max-w-3xl w-full rounded-md overflow-hidden border border-borderColor mt-6'>
-        <table className='w-full border-collapse text-left text-sm text-gray-500'>
-          <thead className='text-gray-500'>
-            <tr>
-              <th className='p-3 font-medium'>Item</th>
-              <th className='p-3 font-medium max-md:hidden'>Category</th>
-              <th className='p-3 font-medium'>Price</th>
-              <th className='p-3 font-medium max-md:hidden'>Status</th>
-              <th className='p-3 font-medium'>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item,index)=>(
-              <tr key={index} className='border-t border-borderColor'>
-                <td className='p-3 flex items-center gap-3'>
-                  <img src={item.image} alt="" className='h-12 w-12 aspect-square rounded-md object-cover'/>
-                  <div className='max-md:hidden'>
-                    <p className='font-medium'>{item.brand}{item.model}</p>
-                    <p className='text-xs text-gray-500'>{item.year}</p>
-                  </div>
-                </td>
-                <td className='p-3 max-md:hidden'>{item.category}</td>
-                <td className='p-3'>{currency}{item.pricePerMonth}/month</td>
-                <td className='p-3 max:md-hidden'>
-                  <span className={`px-3 py-1 rounded-full text-xs ${item.isAvailable ? 'bg-green-100 text-green-500' : 'bg-red-100 text-red-500'}`}>
-                    {item.isAvailable ? "Available" : "Unavailable"}
-                  </span>
-                </td>
-                <td className='flex items-center p-3'>
-                  <img onClick={()=>toggleAvailability(item._id)} src={item.isAvailable ? assets.eye_close_icon : assets.eye_icon} alt="" className='cursor-pointer' />
-                  <img onClick={()=>deleteItem(item._id)} src={assets.delete_icon} alt="" className='cursor-pointer'/>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <div className="px-4 py-10 md:px-10">
+      <Title title="Manage Items" subTitle="Edit your items, hide them for a while, or remove them" />
+      {data.items.length === 0 ? (
+        <Notice title="No items yet" action="Add an item" onAction={() => navigate("/owner/add-items")} />
+      ) : (
+        <ul className="max-w-3xl rounded-md border border-borderColor divide-y mt-6 text-sm text-gray-500">
+          {data.items.map((item) => (
+            <li key={item._id} className="p-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <img src={item.image} alt="" className="h-12 w-12 rounded-md object-cover" />
+              <div className="flex-1 min-w-[8rem]">
+                <Link to={`/item/${item._id}`} className="font-medium text-gray-800 hover:text-teal-600">
+                  {item.itemName}
+                </Link>
+                <p className="text-xs">
+                  {item.category} • {formatMoney(item.pricePerMonth)}/month
+                </p>
+              </div>
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-semibold ${item.isAvailable ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"}`}
+              >
+                {item.isAvailable ? "Listed" : "Hidden"}
+              </span>
+              <div className="flex gap-3 font-semibold">
+                <Link to={`/owner/edit-item/${item._id}`} className="text-teal-600 hover:underline">
+                  Edit
+                </Link>
+                <button
+                  disabled={busyId === item._id}
+                  onClick={() => run("/api/owner/toggle-item", item._id)}
+                  className="text-gray-600 hover:underline disabled:opacity-50"
+                >
+                  {item.isAvailable ? "Hide" : "List"}
+                </button>
+                <button
+                  disabled={busyId === item._id}
+                  onClick={() => deleteItem(item)}
+                  className="text-red-600 hover:underline disabled:opacity-50"
+                >
+                  Delete
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
-  )
-}
+  );
+};
 
-export default ManageItems
+export default ManageItems;

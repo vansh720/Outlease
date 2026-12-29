@@ -32,7 +32,7 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/all-items?sort=latest" className="hover:text-teal-400 transition">
+                <Link to="/all-items" className="hover:text-teal-400 transition">
                   New Listings
                 </Link>
               </li>
@@ -44,7 +44,7 @@ const Footer = () => {
             <h4 className="text-white font-semibold mb-4">Account</h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link to="/owner/" className="hover:text-teal-400 transition">
+                <Link to="/profile" className="hover:text-teal-400 transition">
                   My Profile
                 </Link>
               </li>

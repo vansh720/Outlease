@@ -1,4 +1,3 @@
-import React from 'react'
 import { useNavigate } from 'react-router-dom';
 import { PlusCircle, ShieldCheck, Zap, RefreshCcw } from 'lucide-react';
 const EarnBanner = () => {

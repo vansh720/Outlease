@@ -1,237 +1,121 @@
-import React, { useState } from "react";
-import {
-  ArrowLeft,
-  Star,
-  MapPin,
-  CheckCircle,
-  ShieldCheck,
-  MessageSquare,
-} from "lucide-react";
-import { useAppContext } from "../context/AppContext";
+import { ArrowLeft, MapPin, MessageSquare } from "lucide-react";
+import { useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import BookingPanel from "../components/BookingPanel";
+import ItemReviews from "../components/ItemReviews";
+import Loading from "../components/Loading";
+import Notice from "../components/Notice";
+import Rating from "../components/Rating";
+import WishlistButton from "../components/WishlistButton";
+import { useAppContext } from "../context/useAppContext";
+import { useFetch } from "../hooks/useFetch";
 
+const Gallery = ({ item }) => {
+  const photos = item.images.length ? item.images : [item.image];
+  const [selected, setSelected] = useState(0);
+  return (
+    <div>
+      <div className="h-64 sm:h-96 rounded-2xl overflow-hidden relative shadow-sm">
+        <img src={photos[selected]} alt={item.itemName} className="w-full h-full object-cover" />
+        <div className="absolute top-4 left-4 bg-white/90 px-3 py-1.5 rounded-lg text-sm font-semibold text-gray-700 shadow-sm">
+          {item.category}
+        </div>
+        <WishlistButton itemId={item._id} className="absolute top-4 right-4" />
+      </div>
+      {photos.length > 1 && (
+        <div className="flex gap-3 mt-3 overflow-x-auto p-1">
+          {photos.map((photo, index) => (
+            <button
+              key={photo}
+              onClick={() => setSelected(index)}
+              aria-label={`Photo ${index + 1}`}
+              className={`w-20 h-16 shrink-0 rounded-lg overflow-hidden ring-2 ${index === selected ? "ring-teal-600" : "ring-transparent"}`}
+            >
+              <img src={photo} alt="" className="w-full h-full object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
+const ItemDetails = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user, setShowLogin } = useAppContext();
+  const { data, error, loading } = useFetch(`/api/items/${id}`);
 
-const ItemDetails = ({ item, onBack, onChat }) => {
-  const {
-    pickupDate,
-    setPickupDate,
-    returnDate,
-    setReturnDate,
-    navigate,
-    user,
-    axios,
-    fetchBookings,
-  } = useAppContext();
+  if (loading) return <Loading />;
+  if (!data) return <Notice title={error} action="Browse items" onAction={() => navigate("/all-items")} />;
+  const { item } = data;
 
-  const [pickupLocation, setPickupLocation] = useState("");
-  const pricePerDay = item.pricePerMonth / 30;
-  // 🔥 Booking Handler
-  const handleRequest = async () => {
-    try {
-      if (!pickupDate || !returnDate || !pickupLocation) {
-        return alert("Fill all details");
-      }
+  // "default" means this is the first page of the visit, so there is nothing to go back to
+  const goBack = () => (location.key === "default" ? navigate("/all-items") : navigate(-1));
+  const openChat = () =>
+    user ? navigate(`/chat/${item.owner._id}?item=${item._id}`) : setShowLogin(true);
 
-      const { data } = await axios.post("/api/booking/create-checkout", {
-        item: item._id,
-        pickupDate,
-        returnDate,
-        pickupLocation,
-      });
-
-      console.log("STRIPE RESPONSE:", data);
-
-      if (!data.success || !data.url) {
-        return alert("Stripe session failed");
-      }
-
-      // Save before redirect
-      localStorage.setItem(
-        "bookingData",
-        JSON.stringify({
-          item: item._id,
-          pickupDate,
-          returnDate,
-          pickupLocation,
-        }),
-      );
-
-      // ✅ NEW WAY (IMPORTANT)
-      window.location.href = data.url;
-    } catch (error) {
-      console.log(error);
-      alert(error.response?.data?.message || "Payment failed");
-    }
-  };
   return (
     <div className="bg-gray-50 min-h-screen py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Back Button */}
         <button
-          onClick={onBack}
+          onClick={goBack}
           className="flex items-center gap-2 text-gray-500 hover:text-teal-600 mb-6 font-medium transition-colors"
         >
-          <ArrowLeft className="w-5 h-5" /> Back to search
+          <ArrowLeft className="w-5 h-5" /> Back
         </button>
 
-        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 grid grid-cols-1 lg:grid-cols-3 gap-10">
-          {/* LEFT */}
-          <div className="lg:col-span-2 space-y-8">
-            <div className="h-64 sm:h-96 rounded-2xl overflow-hidden relative shadow-sm">
-              <img src={item.image} className="w-full h-full object-cover" />
-              <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-lg text-sm font-semibold text-gray-700 shadow-sm">
-                {item.category}
-              </div>
-            </div>
+        <div className="bg-white rounded-3xl p-4 sm:p-6 md:p-8 shadow-sm border border-gray-100 grid grid-cols-1 lg:grid-cols-3 gap-10">
+          <div className="lg:col-span-2 space-y-8 min-w-0">
+            <Gallery key={item._id} item={item} />
 
             <div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4 leading-tight">
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4 leading-tight break-words">
                 {item.itemName}
               </h1>
-
               <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 border-b border-gray-100 pb-6">
-                <span className="flex items-center gap-1 text-amber-500 font-medium">
-                  <Star className="w-5 h-5 fill-current" /> {item.model}
+                <Rating average={item.ratingAverage} count={item.ratingCount} />
+                <span>
+                  {item.brand} • {item.model} • {item.year}
                 </span>
-
                 <span className="flex items-center gap-1">
-                  <MapPin className="w-4 h-4 text-gray-400" />{" "}
-                  {item.locationName}
-                </span>
-
-                <span className="flex items-center gap-1 text-teal-600 bg-teal-50 px-2 py-1 rounded-md font-medium">
-                  <CheckCircle className="w-4 h-4" /> Verified Item
+                  <MapPin className="w-4 h-4 text-gray-400" /> {item.locationName}
                 </span>
               </div>
             </div>
 
             <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-3">
-                About this item
-              </h2>
-              <p className="text-gray-600 leading-relaxed">
-                {item.description}
-              </p>
+              <h2 className="text-xl font-bold text-gray-900 mb-3">About this item</h2>
+              <p className="text-gray-600 leading-relaxed whitespace-pre-line break-words">{item.description}</p>
             </div>
 
-            {/* Owner */}
             <div className="bg-slate-50 p-6 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center text-teal-700 font-bold text-xl">
-                  {item.owner?.name?.charAt(0)}
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-teal-100 rounded-full overflow-hidden flex items-center justify-center text-teal-700 font-bold text-xl">
+                  {item.owner?.image ? (
+                    <img src={item.owner.image} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    item.owner?.name?.charAt(0)
+                  )}
                 </div>
-                <div>
-                  <h3 className="font-bold text-gray-900">
-                    Owned by {item.owner?.name}
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Usually responds within an hour
-                  </p>
-                </div>
+                <h3 className="font-bold text-gray-900">Owned by {item.owner?.name}</h3>
               </div>
-
-              <button
-                onClick={() => navigate(`/chat/${user._id}/${item.owner?._id}`)}
-                className="bg-white border-2 border-teal-100 text-teal-700 px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-teal-50 flex items-center gap-2"
-              >
-                <MessageSquare className="w-4 h-4" />
-                Message {item.owner?.name}
-              </button>
+              {item.owner && item.owner._id !== user?._id && (
+                <button
+                  onClick={openChat}
+                  className="bg-white border-2 border-teal-100 text-teal-700 px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-teal-50 flex items-center gap-2"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  Message {item.owner.name}
+                </button>
+              )}
             </div>
+
+            <ItemReviews itemId={item._id} />
           </div>
 
-          {/* RIGHT (BOOKING) */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-3xl p-6 border shadow-lg sticky top-24">
-              {/* Price */}
-              <div className="mb-6">
-                <span className="text-3xl font-extrabold text-teal-600">
-                  ₹{item.pricePerMonth}
-                </span>
-                <span className="text-gray-500 font-medium"> / Month</span>
-              </div>
-
-              {/* Inputs */}
-              <div className="space-y-4 mb-6">
-                <div className="border border-gray-300 rounded-xl overflow-hidden">
-                  {/* Dates */}
-                  <div className="flex border-b border-gray-300">
-                    <div className="p-3 border-r w-1/2 bg-gray-50">
-                      <label className="text-xs font-bold">Pick-up</label>
-                      <input
-                        type="date"
-                        value={pickupDate}
-                        onChange={(e) => setPickupDate(e.target.value)}
-                        className="w-full bg-transparent outline-none"
-                      />
-                    </div>
-
-                    <div className="p-3 w-1/2 bg-gray-50">
-                      <label className="text-xs font-bold">Return</label>
-                      <input
-                        type="date"
-                        value={returnDate}
-                        onChange={(e) => setReturnDate(e.target.value)}
-                        className="w-full bg-transparent outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Location */}
-                  <div className="p-3">
-                    <label className="text-xs font-bold">Pickup Location</label>
-                    <input
-                      type="text"
-                      value={pickupLocation}
-                      onChange={(e) => setPickupLocation(e.target.value)}
-                      placeholder="Enter pickup location"
-                      className="w-full outline-none mt-1"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Button */}
-              <button
-                onClick={handleRequest}
-                className="w-full bg-teal-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-teal-700 transition"
-              >
-                Request to Rent
-              </button>
-
-              <p className="text-center text-sm text-gray-500 mb-6">
-                You won't be charged yet
-              </p>
-
-              {/* PRICE BREAKDOWN (UNCHANGED) */}
-              <div className="space-y-3 pt-6 border-t">
-                <div className="flex justify-between text-gray-600">
-                  <span>₹{item.pricePerMonth} x 1 Month</span>
-                  <span>₹{item.pricePerMonth}</span>
-                </div>
-
-                <div className="flex justify-between text-gray-600">
-                  <span>Outlease Service Fee</span>
-                  <span>₹{Math.round(item.pricePerMonth * 0.1)}</span>
-                </div>
-
-                <div className="flex justify-between font-bold text-lg">
-                  <span>Total</span>
-                  <span>
-                    ₹{item.pricePerMonth + Math.round(item.pricePerMonth * 0.1)}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Guarantee */}
-            <div className="mt-6 flex gap-3 bg-teal-50 p-4 rounded-xl">
-              <ShieldCheck className="w-6 h-6 text-teal-600" />
-              <p className="text-sm">
-                Your deposit is secure with Outlease Guarantee.
-              </p>
-            </div>
-          </div>
+          <BookingPanel item={item} />
         </div>
       </div>
     </div>
